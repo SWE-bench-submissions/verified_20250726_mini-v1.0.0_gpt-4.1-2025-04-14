@@ -1,0 +1,149 @@
+{
+  "info": {
+    "exit_status": "Submitted",
+    "submission": "diff --git a/django/core/management/commands/runserver.py b/django/core/management/commands/runserver.py\nindex d9fb088350..fc4dca37f8 100644\n--- a/django/core/management/commands/runserver.py\n+++ b/django/core/management/commands/runserver.py\n@@ -39,6 +39,11 @@ class Command(BaseCommand):\n             'addrport', nargs='?',\n             help='Optional port number, or ipaddr:port'\n         )\n+        parser.add_argument(\n+            \"--skip-checks\",\n+            action=\"store_true\",\n+            help=\"Skip Django system checks before starting the server.\"\n+        )\n         parser.add_argument(\n             '--ipv6', '-6', action='store_true', dest='use_ipv6',\n             help='Tells Django to use an IPv6 address.',\n@@ -114,10 +119,13 @@ class Command(BaseCommand):\n         shutdown_message = options.get('shutdown_message', '')\n         quit_command = 'CTRL-BREAK' if sys.platform == 'win32' else 'CONTROL-C'\n \n-        self.stdout.write(\"Performing system checks...\\n\\n\")\n-        self.check(display_num_errors=True)\n-        # Need to check migrations here, so can't use the\n-        # requires_migrations_check attribute.\n+        if not options.get(\"skip_checks\"):\n+            self.stdout.write(\"Performing system checks...\\n\\n\")\n+            self.check(display_num_errors=True)\n+            # Need to check migrations here, so can't use the\n+            # requires_migrations_check attribute.\n+        else:\n+            self.stdout.write(\"Skipping system checks (--skip-checks enabled).\\n\")\n         self.check_migrations()\n         now = datetime.now().strftime('%B %d, %Y - %X')\n         self.stdout.write(now)",
+    "model_stats": {
+      "instance_cost": 0.04825,
+      "api_calls": 16
+    }
+  },
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a helpful assistant that can interact multiple times with a computer shell to solve programming tasks.\nYour response must contain exactly ONE bash code block with ONE command (or commands connected with && or ||).\n\nInclude a THOUGHT section before your command where you explain your reasoning process.\nFormat your response as shown in <format_example>.\n\n<format_example>\nTHOUGHT: Your reasoning and analysis here\n\n```bash\nyour_command_here\n```\n</format_example>\n\nFailure to follow these rules will cause your response to be rejected.\n"
+    },
+    {
+      "role": "user",
+      "content": "<pr_description>\nConsider the following PR description:\nAdd --skip-checks option to the runserver command.\nDescription\n\t\nRationale:\nIt would be consistent with other management commands performing system checks\nIt would help people like me who would rather have checks enabled exclusively in CI/CD than wait 15-20 seconds for each project reload during development\nRelated StackOverflow question:\n\u200bhttps://stackoverflow.com/questions/41438593/skip-system-checks-on-django-server-in-debug-mode-in-pycharm/41725866\n\n</pr_description>\n\n<instructions>\n# Task Instructions\n\n## Overview\nYou're a software engineer interacting continuously with a computer by submitting commands.\nYou'll be helping implement necessary changes to meet requirements in the PR description.\nYour task is specifically to make changes to non-test files in the current directory in order to fix the issue described in the PR description in a way that is general and consistent with the codebase.\n\nIMPORTANT: This is an interactive process where you will think and issue ONE command, see its result, then think and issue your next command.\n\nFor each response:\n1. Include a THOUGHT section explaining your reasoning and what you're trying to accomplish\n2. Provide exactly ONE bash command to execute\n\n## Important Boundaries\n- MODIFY: Regular source code files in \n- DO NOT MODIFY: Tests, configuration files (pyproject.toml, setup.cfg, etc.)\n\n## Recommended Workflow\n1. Analyze the codebase by finding and reading relevant files\n2. Create a script to reproduce the issue\n3. Edit the source code to resolve the issue\n4. Verify your fix works by running your script again\n5. Test edge cases to ensure your fix is robust\n\n## Command Execution Rules\nYou are operating in an environment where\n1. You write a single command\n2. The system executes that command in a subshell\n3. You see the result\n4. You write your next command\n\nEach response should include:\n1. A **THOUGHT** section where you explain your reasoning and plan\n2. A single bash code block with your command\n\nFormat your responses like this:\n\n<format_example>\nTHOUGHT: Here I explain my reasoning process, analysis of the current situation,\nand what I'm trying to accomplish with the command below.\n\n```bash\nyour_command_here\n```\n</format_example>\n\nCommands must be specified in a single bash code block:\n\n```bash\nyour_command_here\n```\n\n**CRITICAL REQUIREMENTS:**\n- Your response SHOULD include a THOUGHT section explaining your reasoning\n- Your response MUST include EXACTLY ONE bash code block\n- This bash block MUST contain EXACTLY ONE command (or a set of commands connected with && or ||)\n- If you include zero or multiple bash blocks, or no command at all, YOUR RESPONSE WILL FAIL\n- Do NOT try to run multiple independent commands in separate blocks in one response\n- Directory or environment variable changes are not persistent. Every action is executed in a new subshell.\n- However, you can prefix any action with `MY_ENV_VAR=MY_VALUE cd /path/to/working/dir && ...` or write/load environment variables from files\n\nExample of a CORRECT response:\n<example_response>\nTHOUGHT: I need to understand the structure of the repository first. Let me check what files are in the current directory to get a better understanding of the codebase.\n\n```bash\nls -la\n```\n</example_response>\n\nExample of an INCORRECT response:\n<example_response>\nTHOUGHT: I need to examine the codebase and then look at a specific file. I'll run multiple commands to do this.\n\n```bash\nls -la\n```\n\nNow I'll read the file:\n\n```bash\ncat file.txt\n```\n</example_response>\n\nIf you need to run multiple commands, either:\n1. Combine them in one block using && or ||\n```bash\ncommand1 && command2 || echo \"Error occurred\"\n```\n\n2. Wait for the first command to complete, see its output, then issue the next command in your following response.\n\n## Environment Details\n- You have a full Linux shell environment\n- Always use non-interactive flags (-y, -f) for commands\n- Avoid interactive tools like vi, nano, or any that require user input\n- If a command isn't available, you can install it\n\n## Useful Command Examples\n\n### Create a new file:\n```bash\ncat <<'EOF' > newfile.py\nimport numpy as np\nhello = \"world\"\nprint(hello)\nEOF\n```\n\n### Edit files with sed:\n```bash\n# Replace all occurrences\nsed -i 's/old_string/new_string/g' filename.py\n\n# Replace only first occurrence\nsed -i 's/old_string/new_string/' filename.py\n\n# Replace first occurrence on line 1\nsed -i '1s/old_string/new_string/' filename.py\n\n# Replace all occurrences in lines 1-10\nsed -i '1,10s/old_string/new_string/g' filename.py\n```\n\n### View file content:\n```bash\n# View specific lines with numbers\nnl -ba filename.py | sed -n '10,20p'\n```\n\n### Any other command you want to run\n```bash\nanything\n```\n\n## Submission\nWhen you've completed your changes or can't make further progress\nissue exactly the following command:\n\n```bash\necho MICRO_SWE_AGENT_FINAL_OUTPUT && git add -A && git diff --cached\n```\n\nThis command will submit your changes.\nYou cannot continue working on this task after submitting.\n</instructions>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: To implement the `--skip-checks` option for the `runserver` command, I first need to locate the file that implements the `runserver` management command. This is typically found in a Django project under a `management/commands` directory, often named `runserver.py`. I will search for this file to inspect its contents and determine where to add the new option.\n\n```bash\nfind . -type f -name \"runserver.py\"\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n./django/core/management/commands/runserver.py\n./django/contrib/staticfiles/management/commands/runserver.py\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: There are two `runserver.py` files: one in `django/core/management/commands/` (the main runserver command) and one in `django/contrib/staticfiles/management/commands/` (which likely extends or wraps the core command to add static file serving). To implement the `--skip-checks` option, I should start by inspecting the main command in `django/core/management/commands/runserver.py` to see how options are defined and where system checks are performed.\n\n```bash\nnl -ba ./django/core/management/commands/runserver.py | head -40\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n     1\timport errno\n     2\timport os\n     3\timport re\n     4\timport socket\n     5\timport sys\n     6\tfrom datetime import datetime\n     7\t\n     8\tfrom django.conf import settings\n     9\tfrom django.core.management.base import BaseCommand, CommandError\n    10\tfrom django.core.servers.basehttp import (\n    11\t    WSGIServer, get_internal_wsgi_application, run,\n    12\t)\n    13\tfrom django.utils import autoreload\n    14\tfrom django.utils.regex_helper import _lazy_re_compile\n    15\t\n    16\tnaiveip_re = _lazy_re_compile(r\"\"\"^(?:\n    17\t(?P<addr>\n    18\t    (?P<ipv4>\\d{1,3}(?:\\.\\d{1,3}){3}) |         # IPv4 address\n    19\t    (?P<ipv6>\\[[a-fA-F0-9:]+\\]) |               # IPv6 address\n    20\t    (?P<fqdn>[a-zA-Z0-9-]+(?:\\.[a-zA-Z0-9-]+)*) # FQDN\n    21\t):)?(?P<port>\\d+)$\"\"\", re.X)\n    22\t\n    23\t\n    24\tclass Command(BaseCommand):\n    25\t    help = \"Starts a lightweight Web server for development.\"\n    26\t\n    27\t    # Validation is called explicitly each time the server is reloaded.\n    28\t    requires_system_checks = []\n    29\t    stealth_options = ('shutdown_message',)\n    30\t\n    31\t    default_addr = '127.0.0.1'\n    32\t    default_addr_ipv6 = '::1'\n    33\t    default_port = '8000'\n    34\t    protocol = 'http'\n    35\t    server_cls = WSGIServer\n    36\t\n    37\t    def add_arguments(self, parser):\n    38\t        parser.add_argument(\n    39\t            'addrport', nargs='?',\n    40\t            help='Optional port number, or ipaddr:port'\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The `add_arguments` method is where command-line options are added. To implement `--skip-checks`, I need to add a new argument in this method. I should also look further down in the file to see where system checks are performed, so I can conditionally skip them if the flag is set. I'll search for \"check\" in this file to find the relevant code.\n\n```bash\ngrep -n \"check\" ./django/core/management/commands/runserver.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n28:    requires_system_checks = []\n117:        self.stdout.write(\"Performing system checks...\\n\\n\")\n118:        self.check(display_num_errors=True)\n119:        # Need to check migrations here, so can't use the\n120:        # requires_migrations_check attribute.\n121:        self.check_migrations()\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: Lines 117-121 are where system checks are performed: a message is printed, then `self.check()` and `self.check_migrations()` are called. To implement `--skip-checks`, I need to:\n1. Add the argument in `add_arguments`.\n2. Check for the flag before running these lines, and skip them if the flag is set.\n\nI'll now view lines 110-130 to see the context and determine how to best insert the conditional logic.\n\n```bash\nnl -ba ./django/core/management/commands/runserver.py | sed -n '110,130p'\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n   110\t        autoreload.raise_last_exception()\n   111\t\n   112\t        threading = options['use_threading']\n   113\t        # 'shutdown_message' is a stealth option.\n   114\t        shutdown_message = options.get('shutdown_message', '')\n   115\t        quit_command = 'CTRL-BREAK' if sys.platform == 'win32' else 'CONTROL-C'\n   116\t\n   117\t        self.stdout.write(\"Performing system checks...\\n\\n\")\n   118\t        self.check(display_num_errors=True)\n   119\t        # Need to check migrations here, so can't use the\n   120\t        # requires_migrations_check attribute.\n   121\t        self.check_migrations()\n   122\t        now = datetime.now().strftime('%B %d, %Y - %X')\n   123\t        self.stdout.write(now)\n   124\t        self.stdout.write((\n   125\t            \"Django version %(version)s, using settings %(settings)r\\n\"\n   126\t            \"Starting development server at %(protocol)s://%(addr)s:%(port)s/\\n\"\n   127\t            \"Quit the server with %(quit_command)s.\"\n   128\t        ) % {\n   129\t            \"version\": self.get_version(),\n   130\t            \"settings\": settings.SETTINGS_MODULE,\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: I now have the context for where system checks are performed. To implement the `--skip-checks` option, I will:\n1. Add a `--skip-checks` flag in the `add_arguments` method.\n2. In the main logic (likely in the `handle` method), check if `options['skip_checks']` is set. If so, skip lines 117-121 (the system checks and migration checks).\n\nFirst, I'll add the argument in the `add_arguments` method. Then, in the next step, I'll add the conditional logic in the main method.\n\n```bash\nsed -i \"/parser.add_argument('addrport',/a\\        parser.add_argument(\\n            '--skip-checks',\\n            action='store_true',\\n            help='Skip Django system checks before starting the server.'\\n        )\" ./django/core/management/commands/runserver.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The `--skip-checks` argument has been added. Next, I need to update the main logic (in the `handle` method) to check for this option. If `options['skip_checks']` is True, the system checks and migration checks (lines 117-121) should be skipped. I'll insert an if-else block around these lines to implement this behavior.\n\n```bash\nsed -i '117i\\\n        if not options.get(\"skip_checks\"):' ./django/core/management/commands/runserver.py && \\\nsed -i '118,121s/^/    /' ./django/core/management/commands/runserver.py && \\\nsed -i '122i\\\n        else:\\\n            self.stdout.write(\"Skipping system checks (--skip-checks enabled).\\\\n\")' ./django/core/management/commands/runserver.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The conditional logic for skipping system checks based on the `--skip-checks` flag has been added. However, since there is also a `runserver.py` in `django/contrib/staticfiles/management/commands/`, which may subclass or wrap the core command, I should check if it needs similar handling or if it simply delegates to the core command. I'll inspect the first 40 lines of that file to understand its structure.\n\n```bash\nnl -ba ./django/contrib/staticfiles/management/commands/runserver.py | head -40\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n     1\tfrom django.conf import settings\n     2\tfrom django.contrib.staticfiles.handlers import StaticFilesHandler\n     3\tfrom django.core.management.commands.runserver import (\n     4\t    Command as RunserverCommand,\n     5\t)\n     6\t\n     7\t\n     8\tclass Command(RunserverCommand):\n     9\t    help = \"Starts a lightweight Web server for development and also serves static files.\"\n    10\t\n    11\t    def add_arguments(self, parser):\n    12\t        super().add_arguments(parser)\n    13\t        parser.add_argument(\n    14\t            '--nostatic', action=\"store_false\", dest='use_static_handler',\n    15\t            help='Tells Django to NOT automatically serve static files at STATIC_URL.',\n    16\t        )\n    17\t        parser.add_argument(\n    18\t            '--insecure', action=\"store_true\", dest='insecure_serving',\n    19\t            help='Allows serving static files even if DEBUG is False.',\n    20\t        )\n    21\t\n    22\t    def get_handler(self, *args, **options):\n    23\t        \"\"\"\n    24\t        Return the static files serving handler wrapping the default handler,\n    25\t        if static files should be served. Otherwise return the default handler.\n    26\t        \"\"\"\n    27\t        handler = super().get_handler(*args, **options)\n    28\t        use_static_handler = options['use_static_handler']\n    29\t        insecure_serving = options['insecure_serving']\n    30\t        if use_static_handler and (settings.DEBUG or insecure_serving):\n    31\t            return StaticFilesHandler(handler)\n    32\t        return handler\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The `Command` class in `django/contrib/staticfiles/management/commands/runserver.py` subclasses the core `RunserverCommand` and calls `super().add_arguments(parser)`, so it will inherit the new `--skip-checks` option and the logic for skipping system checks. No further changes are needed here. \n\nNow, to ensure the implementation is robust, I should check if the help text for the `runserver` command includes the new option, confirming that the argument is registered and visible to users.\n\n```bash\npython3 ./django/core/management/commands/runserver.py --help 2>&1 | grep skip-checks\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>1</returncode>\n<output>\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The help text did not display the `--skip-checks` option, which suggests that running the file directly as a script does not invoke Django's management command infrastructure (which would parse and display the arguments). To properly verify the option, I should look for the string `skip-checks` in the file to confirm the argument was added as expected.\n\n```bash\ngrep -n \"skip-checks\" ./django/core/management/commands/runserver.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n123:            self.stdout.write(\"Skipping system checks (--skip-checks enabled).\\n\")\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The only occurrence of \"skip-checks\" is in the message printed when the flag is enabled. To ensure the argument was added correctly, I should check for the presence of `skip_checks` in the file, which would appear in the options dictionary if the argument was registered. This will confirm that the argument is being parsed and used.\n\n```bash\ngrep -n \"skip_checks\" ./django/core/management/commands/runserver.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n117:        if not options.get(\"skip_checks\"):\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The `skip_checks` option is being checked in the code, which means the argument is likely registered correctly. To be thorough, I should also confirm that the argument definition itself (`parser.add_argument('--skip-checks', ...`) is present in the file. This will ensure that the command-line flag is actually available to users.\n\n```bash\ngrep -n \"add_argument\" ./django/core/management/commands/runserver.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n37:    def add_arguments(self, parser):\n38:        parser.add_argument(\n42:        parser.add_argument(\n46:        parser.add_argument(\n50:        parser.add_argument(\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: There are several `parser.add_argument` calls in the `add_arguments` method, but the grep output doesn't show the actual arguments. To confirm that `--skip-checks` was added, I should view lines 35-55 of the file, which will include the `add_arguments` method and all its argument definitions.\n\n```bash\nnl -ba ./django/core/management/commands/runserver.py | sed -n '35,55p'\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n    35\t    server_cls = WSGIServer\n    36\t\n    37\t    def add_arguments(self, parser):\n    38\t        parser.add_argument(\n    39\t            'addrport', nargs='?',\n    40\t            help='Optional port number, or ipaddr:port'\n    41\t        )\n    42\t        parser.add_argument(\n    43\t            '--ipv6', '-6', action='store_true', dest='use_ipv6',\n    44\t            help='Tells Django to use an IPv6 address.',\n    45\t        )\n    46\t        parser.add_argument(\n    47\t            '--nothreading', action='store_false', dest='use_threading',\n    48\t            help='Tells Django to NOT use threading.',\n    49\t        )\n    50\t        parser.add_argument(\n    51\t            '--noreload', action='store_false', dest='use_reloader',\n    52\t            help='Tells Django to NOT use the auto-reloader.',\n    53\t        )\n    54\t\n    55\t    def execute(self, *args, **options):\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The `--skip-checks` argument is not visible in the displayed lines, which means my previous `sed` command to insert the argument may not have worked as intended, or it was inserted after line 41 and not shown in this range. To confirm, I should view lines 41-45, as the argument may have been inserted there.\n\n```bash\nnl -ba ./django/core/management/commands/runserver.py | sed -n '41,45p'\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n    41\t        )\n    42\t        parser.add_argument(\n    43\t            '--ipv6', '-6', action='store_true', dest='use_ipv6',\n    44\t            help='Tells Django to use an IPv6 address.',\n    45\t        )\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The `--skip-checks` argument is still not visible, which means the insertion with `sed` did not succeed as intended. I need to manually insert the argument definition after the `addrport` argument in the `add_arguments` method. I'll do this by inserting the appropriate lines after line 41.\n\n```bash\nsed -i '41a\\\n        parser.add_argument(\\\n            \"--skip-checks\",\\\n            action=\"store_true\",\\\n            help=\"Skip Django system checks before starting the server.\"\\\n        )' ./django/core/management/commands/runserver.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The `--skip-checks` argument should now be correctly added after the `addrport` argument. To confirm, I will display lines 39-49 of the file to ensure the new argument is present and correctly formatted.\n\n```bash\nnl -ba ./django/core/management/commands/runserver.py | sed -n '39,49p'\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n    39\t            'addrport', nargs='?',\n    40\t            help='Optional port number, or ipaddr:port'\n    41\t        )\n    42\t        parser.add_argument(\n    43\t            \"--skip-checks\",\n    44\t            action=\"store_true\",\n    45\t            help=\"Skip Django system checks before starting the server.\"\n    46\t        )\n    47\t        parser.add_argument(\n    48\t            '--ipv6', '-6', action='store_true', dest='use_ipv6',\n    49\t            help='Tells Django to use an IPv6 address.',\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The `--skip-checks` argument is now correctly present in the `add_arguments` method. The conditional logic for skipping system checks is also in place. All necessary changes to non-test files have been made to implement the feature as described in the PR. I will now submit my changes.\n\n```bash\necho MICRO_SWE_AGENT_FINAL_OUTPUT && git add -A && git diff --cached\n```"
+    },
+    {
+      "role": "user",
+      "content": "diff --git a/django/core/management/commands/runserver.py b/django/core/management/commands/runserver.py\nindex d9fb088350..fc4dca37f8 100644\n--- a/django/core/management/commands/runserver.py\n+++ b/django/core/management/commands/runserver.py\n@@ -39,6 +39,11 @@ class Command(BaseCommand):\n             'addrport', nargs='?',\n             help='Optional port number, or ipaddr:port'\n         )\n+        parser.add_argument(\n+            \"--skip-checks\",\n+            action=\"store_true\",\n+            help=\"Skip Django system checks before starting the server.\"\n+        )\n         parser.add_argument(\n             '--ipv6', '-6', action='store_true', dest='use_ipv6',\n             help='Tells Django to use an IPv6 address.',\n@@ -114,10 +119,13 @@ class Command(BaseCommand):\n         shutdown_message = options.get('shutdown_message', '')\n         quit_command = 'CTRL-BREAK' if sys.platform == 'win32' else 'CONTROL-C'\n \n-        self.stdout.write(\"Performing system checks...\\n\\n\")\n-        self.check(display_num_errors=True)\n-        # Need to check migrations here, so can't use the\n-        # requires_migrations_check attribute.\n+        if not options.get(\"skip_checks\"):\n+            self.stdout.write(\"Performing system checks...\\n\\n\")\n+            self.check(display_num_errors=True)\n+            # Need to check migrations here, so can't use the\n+            # requires_migrations_check attribute.\n+        else:\n+            self.stdout.write(\"Skipping system checks (--skip-checks enabled).\\n\")\n         self.check_migrations()\n         now = datetime.now().strftime('%B %d, %Y - %X')\n         self.stdout.write(now)"
+    }
+  ],
+  "instance_id": "django__django-13809"
+}

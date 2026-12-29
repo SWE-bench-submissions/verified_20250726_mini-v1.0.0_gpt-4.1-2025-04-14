@@ -1,0 +1,165 @@
+{
+  "info": {
+    "exit_status": "Submitted",
+    "submission": "diff --git a/django/forms/formsets.py b/django/forms/formsets.py\nindex a89c35599f..f2394cb313 100644\n--- a/django/forms/formsets.py\n+++ b/django/forms/formsets.py\n@@ -333,7 +333,7 @@ class BaseFormSet:\n         self._non_form_errors.\n         \"\"\"\n         self._errors = []\n-        self._non_form_errors = self.error_class()\n+        self._non_form_errors = self.error_class(error_class=\"nonform\")\n         empty_forms_count = 0\n \n         if not self.is_bound:  # Stop further processing.\n@@ -380,7 +380,7 @@ class BaseFormSet:\n             # Give self.clean() a chance to do cross-form validation.\n             self.clean()\n         except ValidationError as e:\n-            self._non_form_errors = self.error_class(e.error_list)\n+            self._non_form_errors = self.error_class(e.error_list, error_class=\"nonform\")\n \n     def clean(self):\n         \"\"\"\ndiff --git a/docs/topics/forms/index.txt b/docs/topics/forms/index.txt\nindex e55b6d7bf2..a7c9035f87 100644\n--- a/docs/topics/forms/index.txt\n+++ b/docs/topics/forms/index.txt\n@@ -616,6 +616,15 @@ errors. For example, ``{{ form.non_field_errors }}`` would look like:\n         <li>Generic validation error</li>\n     </ul>\n \n+\n+Non form errors in FormSets are rendered with an additional class of ``nonform`` to help distinguish them from field-specific and non-field (form) errors. For example, ``{{ formset.non_form_errors }}`` would look like:\n+\n+.. code-block:: html+django\n+\n+    <ul class=\"errorlist nonform\">\n+        <li>Generic formset validation error</li>\n+    </ul>\n+\n See :doc:`/ref/forms/api` for more on errors, styling, and working with form\n attributes in templates.\n ",
+    "model_stats": {
+      "instance_cost": 0.07224,
+      "api_calls": 18
+    }
+  },
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a helpful assistant that can interact multiple times with a computer shell to solve programming tasks.\nYour response must contain exactly ONE bash code block with ONE command (or commands connected with && or ||).\n\nInclude a THOUGHT section before your command where you explain your reasoning process.\nFormat your response as shown in <format_example>.\n\n<format_example>\nTHOUGHT: Your reasoning and analysis here\n\n```bash\nyour_command_here\n```\n</format_example>\n\nFailure to follow these rules will cause your response to be rejected.\n"
+    },
+    {
+      "role": "user",
+      "content": "<pr_description>\nConsider the following PR description:\nAdd `nonform` CSS class for non form errors in FormSets\nDescription\n\t \n\t\t(last modified by Ties Jan Hefting)\n\t \nForms add the nonfield CSS class for non field errors in ErrorList instances. This is documented in a section on \u200brendering form error messages. Similarly, in FormSets I'd expect to see the nonform CSS class added for non form errors. This would allow a custom ErrorList to make a distinction in form field errors, non field errors (forms) and non form errors (FormSets) when rendering error messages. Therefore I'd suggest to add this nonform CSS class and document it for developers to use.\n\n</pr_description>\n\n<instructions>\n# Task Instructions\n\n## Overview\nYou're a software engineer interacting continuously with a computer by submitting commands.\nYou'll be helping implement necessary changes to meet requirements in the PR description.\nYour task is specifically to make changes to non-test files in the current directory in order to fix the issue described in the PR description in a way that is general and consistent with the codebase.\n\nIMPORTANT: This is an interactive process where you will think and issue ONE command, see its result, then think and issue your next command.\n\nFor each response:\n1. Include a THOUGHT section explaining your reasoning and what you're trying to accomplish\n2. Provide exactly ONE bash command to execute\n\n## Important Boundaries\n- MODIFY: Regular source code files in \n- DO NOT MODIFY: Tests, configuration files (pyproject.toml, setup.cfg, etc.)\n\n## Recommended Workflow\n1. Analyze the codebase by finding and reading relevant files\n2. Create a script to reproduce the issue\n3. Edit the source code to resolve the issue\n4. Verify your fix works by running your script again\n5. Test edge cases to ensure your fix is robust\n\n## Command Execution Rules\nYou are operating in an environment where\n1. You write a single command\n2. The system executes that command in a subshell\n3. You see the result\n4. You write your next command\n\nEach response should include:\n1. A **THOUGHT** section where you explain your reasoning and plan\n2. A single bash code block with your command\n\nFormat your responses like this:\n\n<format_example>\nTHOUGHT: Here I explain my reasoning process, analysis of the current situation,\nand what I'm trying to accomplish with the command below.\n\n```bash\nyour_command_here\n```\n</format_example>\n\nCommands must be specified in a single bash code block:\n\n```bash\nyour_command_here\n```\n\n**CRITICAL REQUIREMENTS:**\n- Your response SHOULD include a THOUGHT section explaining your reasoning\n- Your response MUST include EXACTLY ONE bash code block\n- This bash block MUST contain EXACTLY ONE command (or a set of commands connected with && or ||)\n- If you include zero or multiple bash blocks, or no command at all, YOUR RESPONSE WILL FAIL\n- Do NOT try to run multiple independent commands in separate blocks in one response\n- Directory or environment variable changes are not persistent. Every action is executed in a new subshell.\n- However, you can prefix any action with `MY_ENV_VAR=MY_VALUE cd /path/to/working/dir && ...` or write/load environment variables from files\n\nExample of a CORRECT response:\n<example_response>\nTHOUGHT: I need to understand the structure of the repository first. Let me check what files are in the current directory to get a better understanding of the codebase.\n\n```bash\nls -la\n```\n</example_response>\n\nExample of an INCORRECT response:\n<example_response>\nTHOUGHT: I need to examine the codebase and then look at a specific file. I'll run multiple commands to do this.\n\n```bash\nls -la\n```\n\nNow I'll read the file:\n\n```bash\ncat file.txt\n```\n</example_response>\n\nIf you need to run multiple commands, either:\n1. Combine them in one block using && or ||\n```bash\ncommand1 && command2 || echo \"Error occurred\"\n```\n\n2. Wait for the first command to complete, see its output, then issue the next command in your following response.\n\n## Environment Details\n- You have a full Linux shell environment\n- Always use non-interactive flags (-y, -f) for commands\n- Avoid interactive tools like vi, nano, or any that require user input\n- If a command isn't available, you can install it\n\n## Useful Command Examples\n\n### Create a new file:\n```bash\ncat <<'EOF' > newfile.py\nimport numpy as np\nhello = \"world\"\nprint(hello)\nEOF\n```\n\n### Edit files with sed:\n```bash\n# Replace all occurrences\nsed -i 's/old_string/new_string/g' filename.py\n\n# Replace only first occurrence\nsed -i 's/old_string/new_string/' filename.py\n\n# Replace first occurrence on line 1\nsed -i '1s/old_string/new_string/' filename.py\n\n# Replace all occurrences in lines 1-10\nsed -i '1,10s/old_string/new_string/g' filename.py\n```\n\n### View file content:\n```bash\n# View specific lines with numbers\nnl -ba filename.py | sed -n '10,20p'\n```\n\n### Any other command you want to run\n```bash\nanything\n```\n\n## Submission\nWhen you've completed your changes or can't make further progress\nissue exactly the following command:\n\n```bash\necho MICRO_SWE_AGENT_FINAL_OUTPUT && git add -A && git diff --cached\n```\n\nThis command will submit your changes.\nYou cannot continue working on this task after submitting.\n</instructions>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: To address the PR, I need to understand how FormSets and ErrorList are implemented, and where CSS classes for errors are added. I will look for files related to forms and formsets, likely in a Django-like structure. Listing the files in the current directory will help me identify where to look next.\n\n```bash\nls -la\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\ntotal 180\ndrwxrwxrwx   1 root root  4096 Oct 24  2024 .\ndrwxr-xr-x   1 root root  4096 Jul 23 00:15 ..\n-rw-r--r--   1 root root   807 Oct 24  2024 .editorconfig\n-rw-r--r--   1 root root   120 Oct 24  2024 .eslintignore\n-rw-r--r--   1 root root  1407 Oct 24  2024 .eslintrc\ndrwxrwxrwx   8 root root  4096 Oct 24  2024 .git\n-rw-r--r--   1 root root   297 Oct 24  2024 .gitattributes\ndrwxrwxrwx   3 root root  4096 Oct 24  2024 .github\n-rw-r--r--   1 root root   353 Oct 24  2024 .gitignore\n-rw-r--r--   1 root root   281 Oct 24  2024 .pre-commit-config.yaml\ndrwxrwxrwx   2 root root  4096 Oct 24  2024 .tx\n-rw-r--r--   1 root root 39148 Oct 24  2024 AUTHORS\n-rw-r--r--   1 root root  1115 Oct 24  2024 CONTRIBUTING.rst\ndrwxr-xr-x   2 root root  4096 Oct 24  2024 Django.egg-info\n-rw-r--r--   1 root root   369 Oct 24  2024 Gruntfile.js\n-rw-r--r--   1 root root   236 Oct 24  2024 INSTALL\n-rw-r--r--   1 root root  1552 Oct 24  2024 LICENSE\n-rw-r--r--   1 root root 13227 Oct 24  2024 LICENSE.python\n-rw-r--r--   1 root root   276 Oct 24  2024 MANIFEST.in\n-rw-r--r--   1 root root  2122 Oct 24  2024 README.rst\ndrwxrwxrwx  18 root root  4096 Oct 24  2024 django\ndrwxrwxrwx  13 root root  4096 Oct 24  2024 docs\ndrwxrwxrwx   2 root root  4096 Oct 24  2024 extras\ndrwxrwxrwx   4 root root  4096 Oct 24  2024 js_tests\n-rw-r--r--   1 root root   334 Oct 24  2024 package.json\n-rw-r--r--   1 root root   109 Oct 24  2024 pyproject.toml\ndrwxrwxrwx   2 root root  4096 Oct 24  2024 scripts\n-rw-r--r--   1 root root  2052 Oct 24  2024 setup.cfg\n-rw-r--r--   1 root root  1451 Oct 24  2024 setup.py\ndrwxrwxrwx 213 root root 12288 Oct 24  2024 tests\n-rw-r--r--   1 root root  1551 Oct 24  2024 tox.ini\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The `django` directory likely contains the source code for forms and formsets. To narrow down where FormSets and ErrorList are implemented, I will list the contents of the `django` directory and look for submodules related to forms.\n\n```bash\nls -la django\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\ntotal 88\ndrwxrwxrwx 18 root root 4096 Oct 24  2024 .\ndrwxrwxrwx  1 root root 4096 Oct 24  2024 ..\n-rw-r--r--  1 root root  799 Oct 24  2024 __init__.py\n-rw-r--r--  1 root root  211 Oct 24  2024 __main__.py\ndrwxr-xr-x  2 root root 4096 Oct 24  2024 __pycache__\ndrwxrwxrwx  2 root root 4096 Oct 24  2024 apps\ndrwxrwxrwx  6 root root 4096 Oct 24  2024 conf\ndrwxrwxrwx 17 root root 4096 Oct 24  2024 contrib\ndrwxrwxrwx 10 root root 4096 Oct 24  2024 core\ndrwxrwxrwx  5 root root 4096 Oct 24  2024 db\ndrwxrwxrwx  2 root root 4096 Oct 24  2024 dispatch\ndrwxrwxrwx  4 root root 4096 Oct 24  2024 forms\ndrwxrwxrwx  2 root root 4096 Oct 24  2024 http\ndrwxrwxrwx  2 root root 4096 Oct 24  2024 middleware\n-rw-r--r--  1 root root 4880 Oct 24  2024 shortcuts.py\ndrwxrwxrwx  4 root root 4096 Oct 24  2024 template\ndrwxrwxrwx  2 root root 4096 Oct 24  2024 templatetags\ndrwxrwxrwx  2 root root 4096 Oct 24  2024 test\ndrwxrwxrwx  2 root root 4096 Oct 24  2024 urls\ndrwxrwxrwx  4 root root 4096 Oct 24  2024 utils\ndrwxrwxrwx  5 root root 4096 Oct 24  2024 views\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The `django/forms` directory is the most likely place to find the implementation of FormSets and ErrorList. I will list the files in `django/forms` to identify where these classes are defined and where to make the necessary changes.\n\n```bash\nls -la django/forms\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\ntotal 232\ndrwxrwxrwx  4 root root  4096 Oct 24  2024 .\ndrwxrwxrwx 18 root root  4096 Oct 24  2024 ..\n-rw-r--r--  1 root root   368 Oct 24  2024 __init__.py\n-rw-r--r--  1 root root 10215 Oct 24  2024 boundfield.py\n-rw-r--r--  1 root root 46805 Oct 24  2024 fields.py\n-rw-r--r--  1 root root 20014 Oct 24  2024 forms.py\n-rw-r--r--  1 root root 19864 Oct 24  2024 formsets.py\ndrwxrwxrwx  3 root root  4096 Oct 24  2024 jinja2\n-rw-r--r--  1 root root 57753 Oct 24  2024 models.py\n-rw-r--r--  1 root root  1904 Oct 24  2024 renderers.py\ndrwxrwxrwx  3 root root  4096 Oct 24  2024 templates\n-rw-r--r--  1 root root  5996 Oct 24  2024 utils.py\n-rw-r--r--  1 root root 37575 Oct 24  2024 widgets.py\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The likely candidates for the implementation of FormSets and ErrorList are `formsets.py` and `forms.py`. Since the PR is about adding a CSS class for non form errors in FormSets, I will search for the definition of the FormSet class in `formsets.py` to see how non form errors are handled and where to add the `nonform` CSS class.\n\n```bash\ngrep -n 'class FormSet' django/forms/formsets.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>1</returncode>\n<output>\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The class might be named differently (e.g., BaseFormSet) or defined in another file. To be thorough, I will search for all class definitions in `formsets.py` to identify the relevant class for FormSets.\n\n```bash\ngrep -n '^class ' django/forms/formsets.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n28:class ManagementForm(Form):\n54:class BaseFormSet:\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The `BaseFormSet` class (line 54) is likely the core implementation for FormSets. To understand how non form errors are handled and rendered, I should look for methods related to errors or rendering in this class. I will search for \"error\" in `formsets.py` to find relevant code for handling non form errors.\n\n```bash\ngrep -n 'error' django/forms/formsets.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n59:    default_error_messages = {\n67:                 initial=None, error_class=ErrorList, form_kwargs=None,\n68:                 error_messages=None):\n76:        self.error_class = error_class\n77:        self._errors = None\n78:        self._non_form_errors = None\n82:            messages.update(getattr(cls, 'default_error_messages', {}))\n83:        if error_messages is not None:\n84:            messages.update(error_messages)\n85:        self.error_messages = messages\n174:            'error_class': self.error_class,\n290:    def non_form_errors(self):\n292:        Return an ErrorList of errors that aren't associated with a particular\n296:        if self._non_form_errors is None:\n298:        return self._non_form_errors\n301:    def errors(self):\n302:        \"\"\"Return a list of form.errors for every form in self.forms.\"\"\"\n303:        if self._errors is None:\n305:        return self._errors\n307:    def total_error_count(self):\n308:        \"\"\"Return the number of errors across all forms in the formset.\"\"\"\n309:        return len(self.non_form_errors()) +\\\n310:            sum(len(form_errors) for form_errors in self.errors)\n320:        # Accessing errors triggers a full clean the first time only.\n321:        self.errors\n328:        return forms_valid and not self.non_form_errors()\n332:        Clean all of self.data and populate self._errors and\n333:        self._non_form_errors.\n335:        self._errors = []\n336:        self._non_form_errors = self.error_class()\n343:            error = ValidationError(\n344:                self.error_messages['missing_management_form'],\n348:                        for field_name in self.management_form.errors\n353:            self._non_form_errors.append(error)\n359:            # Accessing errors calls full_clean() if necessary.\n361:            form_errors = form.errors\n364:            self._errors.append(form_errors)\n383:            self._non_form_errors = self.error_class(e.error_list)\n390:        via formset.non_form_errors()\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The `non_form_errors` method (line 290) returns an `ErrorList` of errors not associated with a particular form. The `self._non_form_errors` is set to `self.error_class()` (line 336) and populated with errors (line 353, 383). To add a CSS class for non form errors, I need to ensure that when the ErrorList is created for non form errors, it receives the `nonform` CSS class, similar to how forms use `nonfield`. I will now check how the `ErrorList` class is used and how CSS classes are passed to it. This is likely defined in `forms.py`, so I will search for the `ErrorList` class definition in `forms.py`.\n\n```bash\ngrep -n '^class ErrorList' django/forms/forms.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>1</returncode>\n<output>\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The `ErrorList` class may not be at the top level or may be imported from another file. To locate its definition, I will search for all class definitions in `forms.py` to see if `ErrorList` is defined there or if it is imported from elsewhere.\n\n```bash\ngrep -n '^class ' django/forms/forms.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n22:class DeclarativeFieldsMetaclass(MediaDefiningClass):\n52:class BaseForm:\n501:class Form(BaseForm, metaclass=DeclarativeFieldsMetaclass):\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The `ErrorList` class is not defined in `forms.py`. It may be defined in another file, possibly `utils.py` or another file in the `forms` directory. To locate it, I will search for `class ErrorList` in the entire `django/forms` directory.\n\n```bash\ngrep -rn '^class ErrorList' django/forms\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\ndjango/forms/utils.py:80:class ErrorList(UserList, list):\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The `ErrorList` class is defined in `django/forms/utils.py` at line 80. To understand how CSS classes are added to error lists, I should examine the implementation of `ErrorList`, especially its constructor and rendering methods. I will view lines 80-120 of `utils.py` to see how it works and how to add the `nonform` class.\n\n```bash\nnl -ba django/forms/utils.py | sed -n '80,120p'\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n    80\tclass ErrorList(UserList, list):\n    81\t    \"\"\"\n    82\t    A collection of errors that knows how to display itself in various formats.\n    83\t    \"\"\"\n    84\t    def __init__(self, initlist=None, error_class=None):\n    85\t        super().__init__(initlist)\n    86\t\n    87\t        if error_class is None:\n    88\t            self.error_class = 'errorlist'\n    89\t        else:\n    90\t            self.error_class = 'errorlist {}'.format(error_class)\n    91\t\n    92\t    def as_data(self):\n    93\t        return ValidationError(self.data).error_list\n    94\t\n    95\t    def copy(self):\n    96\t        copy = super().copy()\n    97\t        copy.error_class = self.error_class\n    98\t        return copy\n    99\t\n   100\t    def get_json_data(self, escape_html=False):\n   101\t        errors = []\n   102\t        for error in self.as_data():\n   103\t            message = next(iter(error))\n   104\t            errors.append({\n   105\t                'message': escape(message) if escape_html else message,\n   106\t                'code': error.code or '',\n   107\t            })\n   108\t        return errors\n   109\t\n   110\t    def as_json(self, escape_html=False):\n   111\t        return json.dumps(self.get_json_data(escape_html))\n   112\t\n   113\t    def as_ul(self):\n   114\t        if not self.data:\n   115\t            return ''\n   116\t\n   117\t        return format_html(\n   118\t            '<ul class=\"{}\">{}</ul>',\n   119\t            self.error_class,\n   120\t            format_html_join('', '<li>{}</li>', ((e,) for e in self))\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The `ErrorList` class takes an optional `error_class` argument, which is appended to the default `'errorlist'` class. In `formsets.py`, when creating `self._non_form_errors = self.error_class()`, we can pass an additional class, e.g., `nonform`, to distinguish non form errors. I will update the instantiation of `ErrorList` for non form errors in `formsets.py` to include the `nonform` class. I will search for all places where `self.error_class()` is called in `formsets.py` to identify where to add this argument.\n\n```bash\ngrep -n 'self.error_class()' django/forms/formsets.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n336:        self._non_form_errors = self.error_class()\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The instantiation of `self._non_form_errors = self.error_class()` at line 336 is where the ErrorList for non form errors is created. To add the `nonform` CSS class, I should change this line to `self._non_form_errors = self.error_class(error_class=\"nonform\")`. However, since `self.error_class` is a class (by default `ErrorList`), and the constructor's second argument is `error_class`, I need to ensure that this change is consistent with how `ErrorList` is used elsewhere. I will update this line to pass the `nonform` class.\n\n```bash\nsed -i '336s/self.error_class()/self.error_class(error_class=\"nonform\")/' django/forms/formsets.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: I have updated the instantiation of the ErrorList for non form errors to include the `nonform` CSS class. To ensure consistency, I should check if there are other places in `formsets.py` where an ErrorList for non form errors is created, especially in exception handling or error assignment. I will search for other instantiations of `self.error_class` in `formsets.py`.\n\n```bash\ngrep -n 'self.error_class' django/forms/formsets.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n76:        self.error_class = error_class\n174:            'error_class': self.error_class,\n336:        self._non_form_errors = self.error_class(error_class=\"nonform\")\n383:            self._non_form_errors = self.error_class(e.error_list)\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: At line 383, `self._non_form_errors = self.error_class(e.error_list)` creates an ErrorList for non form errors, but does not pass the `nonform` class. For consistency, I should update this line to also pass `error_class=\"nonform\"` as the second argument, so that all non form errors in FormSets get the correct CSS class.\n\n```bash\nsed -i '383s/self.error_class(e.error_list)/self.error_class(e.error_list, error_class=\"nonform\")/' django/forms/formsets.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The code changes are now in place to ensure that non form errors in FormSets receive the `nonform` CSS class. To complete the implementation, I should update the documentation for developers to use this new class, as mentioned in the PR description. The documentation is likely in the `docs` directory. I will search for the term \"nonfield\" in the `docs` directory to find the relevant section on rendering form error messages, so I can add information about the `nonform` class.\n\n```bash\ngrep -rn 'nonfield' docs/\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\ndocs/releases/1.8.txt:340:  ``nonfield`` in its list of classes to distinguish them from field-specific\ndocs/topics/forms/index.txt:610:additional class of ``nonfield`` to help distinguish them from field-specific\ndocs/topics/forms/index.txt:615:    <ul class=\"errorlist nonfield\">\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The relevant documentation about the `nonfield` class is in `docs/topics/forms/index.txt` around line 610. To document the new `nonform` class for FormSet non form errors, I should add a note in this section, similar to how `nonfield` is described. I will view lines 600-630 of this file to see the context and determine the best place to add the documentation.\n\n```bash\nnl -ba docs/topics/forms/index.txt | sed -n '600,630p'\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n   600\t    {% if form.subject.errors %}\n   601\t        <ol>\n   602\t        {% for error in form.subject.errors %}\n   603\t            <li><strong>{{ error|escape }}</strong></li>\n   604\t        {% endfor %}\n   605\t        </ol>\n   606\t    {% endif %}\n   607\t\n   608\tNon-field errors (and/or hidden field errors that are rendered at the top of\n   609\tthe form when using helpers like ``form.as_p()``) will be rendered with an\n   610\tadditional class of ``nonfield`` to help distinguish them from field-specific\n   611\terrors. For example, ``{{ form.non_field_errors }}`` would look like:\n   612\t\n   613\t.. code-block:: html+django\n   614\t\n   615\t    <ul class=\"errorlist nonfield\">\n   616\t        <li>Generic validation error</li>\n   617\t    </ul>\n   618\t\n   619\tSee :doc:`/ref/forms/api` for more on errors, styling, and working with form\n   620\tattributes in templates.\n   621\t\n   622\tLooping over the form's fields\n   623\t------------------------------\n   624\t\n   625\tIf you're using the same HTML for each of your form fields, you can reduce\n   626\tduplicate code by looping through each field in turn using a ``{% for %}``\n   627\tloop:\n   628\t\n   629\t.. code-block:: html+django\n   630\t\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The documentation for the `nonfield` class is clear and includes an example. To document the new `nonform` class, I should add a similar note immediately after this section, explaining that non form errors in FormSets are rendered with the `nonform` class, and provide an example. I will insert a new paragraph and code block after line 618.\n\n```bash\nsed -i '618a\\\n\\nNon form errors in FormSets are rendered with an additional class of ``nonform`` to help distinguish them from field-specific and non-field (form) errors. For example, ``{{ formset.non_form_errors }}`` would look like:\\n\\n.. code-block:: html+django\\n\\n    <ul class=\"errorlist nonform\">\\n        <li>Generic formset validation error</li>\\n    </ul>\\n' docs/topics/forms/index.txt\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: I have updated the code to add the `nonform` CSS class for non form errors in FormSets and documented this change in the relevant section of the documentation. To submit my changes, I will stage all modifications and show the diff for review.\n\n```bash\necho MICRO_SWE_AGENT_FINAL_OUTPUT && git add -A && git diff --cached\n```"
+    },
+    {
+      "role": "user",
+      "content": "diff --git a/django/forms/formsets.py b/django/forms/formsets.py\nindex a89c35599f..f2394cb313 100644\n--- a/django/forms/formsets.py\n+++ b/django/forms/formsets.py\n@@ -333,7 +333,7 @@ class BaseFormSet:\n         self._non_form_errors.\n         \"\"\"\n         self._errors = []\n-        self._non_form_errors = self.error_class()\n+        self._non_form_errors = self.error_class(error_class=\"nonform\")\n         empty_forms_count = 0\n \n         if not self.is_bound:  # Stop further processing.\n@@ -380,7 +380,7 @@ class BaseFormSet:\n             # Give self.clean() a chance to do cross-form validation.\n             self.clean()\n         except ValidationError as e:\n-            self._non_form_errors = self.error_class(e.error_list)\n+            self._non_form_errors = self.error_class(e.error_list, error_class=\"nonform\")\n \n     def clean(self):\n         \"\"\"\ndiff --git a/docs/topics/forms/index.txt b/docs/topics/forms/index.txt\nindex e55b6d7bf2..a7c9035f87 100644\n--- a/docs/topics/forms/index.txt\n+++ b/docs/topics/forms/index.txt\n@@ -616,6 +616,15 @@ errors. For example, ``{{ form.non_field_errors }}`` would look like:\n         <li>Generic validation error</li>\n     </ul>\n \n+\n+Non form errors in FormSets are rendered with an additional class of ``nonform`` to help distinguish them from field-specific and non-field (form) errors. For example, ``{{ formset.non_form_errors }}`` would look like:\n+\n+.. code-block:: html+django\n+\n+    <ul class=\"errorlist nonform\">\n+        <li>Generic formset validation error</li>\n+    </ul>\n+\n See :doc:`/ref/forms/api` for more on errors, styling, and working with form\n attributes in templates.\n "
+    }
+  ],
+  "instance_id": "django__django-14608"
+}

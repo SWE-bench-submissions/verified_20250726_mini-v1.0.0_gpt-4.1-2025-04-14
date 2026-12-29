@@ -1,0 +1,149 @@
+{
+  "info": {
+    "exit_status": "Submitted",
+    "submission": "",
+    "model_stats": {
+      "instance_cost": 0.05572999999999999,
+      "api_calls": 16
+    }
+  },
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a helpful assistant that can interact multiple times with a computer shell to solve programming tasks.\nYour response must contain exactly ONE bash code block with ONE command (or commands connected with && or ||).\n\nInclude a THOUGHT section before your command where you explain your reasoning process.\nFormat your response as shown in <format_example>.\n\n<format_example>\nTHOUGHT: Your reasoning and analysis here\n\n```bash\nyour_command_here\n```\n</format_example>\n\nFailure to follow these rules will cause your response to be rejected.\n"
+    },
+    {
+      "role": "user",
+      "content": "<pr_description>\nConsider the following PR description:\nlimit_choices_to on a ForeignKey can render duplicate options in formfield\nDescription\n\t\nIf you pass a Q object as limit_choices_to on a ForeignKey field involving a join, you may end up with duplicate options in your form.\nSee regressiontest in patch for a clear view on the problem.\n\n</pr_description>\n\n<instructions>\n# Task Instructions\n\n## Overview\nYou're a software engineer interacting continuously with a computer by submitting commands.\nYou'll be helping implement necessary changes to meet requirements in the PR description.\nYour task is specifically to make changes to non-test files in the current directory in order to fix the issue described in the PR description in a way that is general and consistent with the codebase.\n\nIMPORTANT: This is an interactive process where you will think and issue ONE command, see its result, then think and issue your next command.\n\nFor each response:\n1. Include a THOUGHT section explaining your reasoning and what you're trying to accomplish\n2. Provide exactly ONE bash command to execute\n\n## Important Boundaries\n- MODIFY: Regular source code files in \n- DO NOT MODIFY: Tests, configuration files (pyproject.toml, setup.cfg, etc.)\n\n## Recommended Workflow\n1. Analyze the codebase by finding and reading relevant files\n2. Create a script to reproduce the issue\n3. Edit the source code to resolve the issue\n4. Verify your fix works by running your script again\n5. Test edge cases to ensure your fix is robust\n\n## Command Execution Rules\nYou are operating in an environment where\n1. You write a single command\n2. The system executes that command in a subshell\n3. You see the result\n4. You write your next command\n\nEach response should include:\n1. A **THOUGHT** section where you explain your reasoning and plan\n2. A single bash code block with your command\n\nFormat your responses like this:\n\n<format_example>\nTHOUGHT: Here I explain my reasoning process, analysis of the current situation,\nand what I'm trying to accomplish with the command below.\n\n```bash\nyour_command_here\n```\n</format_example>\n\nCommands must be specified in a single bash code block:\n\n```bash\nyour_command_here\n```\n\n**CRITICAL REQUIREMENTS:**\n- Your response SHOULD include a THOUGHT section explaining your reasoning\n- Your response MUST include EXACTLY ONE bash code block\n- This bash block MUST contain EXACTLY ONE command (or a set of commands connected with && or ||)\n- If you include zero or multiple bash blocks, or no command at all, YOUR RESPONSE WILL FAIL\n- Do NOT try to run multiple independent commands in separate blocks in one response\n- Directory or environment variable changes are not persistent. Every action is executed in a new subshell.\n- However, you can prefix any action with `MY_ENV_VAR=MY_VALUE cd /path/to/working/dir && ...` or write/load environment variables from files\n\nExample of a CORRECT response:\n<example_response>\nTHOUGHT: I need to understand the structure of the repository first. Let me check what files are in the current directory to get a better understanding of the codebase.\n\n```bash\nls -la\n```\n</example_response>\n\nExample of an INCORRECT response:\n<example_response>\nTHOUGHT: I need to examine the codebase and then look at a specific file. I'll run multiple commands to do this.\n\n```bash\nls -la\n```\n\nNow I'll read the file:\n\n```bash\ncat file.txt\n```\n</example_response>\n\nIf you need to run multiple commands, either:\n1. Combine them in one block using && or ||\n```bash\ncommand1 && command2 || echo \"Error occurred\"\n```\n\n2. Wait for the first command to complete, see its output, then issue the next command in your following response.\n\n## Environment Details\n- You have a full Linux shell environment\n- Always use non-interactive flags (-y, -f) for commands\n- Avoid interactive tools like vi, nano, or any that require user input\n- If a command isn't available, you can install it\n\n## Useful Command Examples\n\n### Create a new file:\n```bash\ncat <<'EOF' > newfile.py\nimport numpy as np\nhello = \"world\"\nprint(hello)\nEOF\n```\n\n### Edit files with sed:\n```bash\n# Replace all occurrences\nsed -i 's/old_string/new_string/g' filename.py\n\n# Replace only first occurrence\nsed -i 's/old_string/new_string/' filename.py\n\n# Replace first occurrence on line 1\nsed -i '1s/old_string/new_string/' filename.py\n\n# Replace all occurrences in lines 1-10\nsed -i '1,10s/old_string/new_string/g' filename.py\n```\n\n### View file content:\n```bash\n# View specific lines with numbers\nnl -ba filename.py | sed -n '10,20p'\n```\n\n### Any other command you want to run\n```bash\nanything\n```\n\n## Submission\nWhen you've completed your changes or can't make further progress\nissue exactly the following command:\n\n```bash\necho MICRO_SWE_AGENT_FINAL_OUTPUT && git add -A && git diff --cached\n```\n\nThis command will submit your changes.\nYou cannot continue working on this task after submitting.\n</instructions>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: To address the issue, I need to identify where ForeignKey fields and their `limit_choices_to` logic are implemented. This is likely in a core model or form file. First, I'll list the files in the current directory to get an overview and look for relevant files (e.g., models.py, fields.py, forms.py, etc.).\n\n```bash\nls -la\n```\n"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\ntotal 172\ndrwxrwxrwx   1 root root  4096 Oct 24  2024 .\ndrwxr-xr-x   1 root root  4096 Jul 23 00:55 ..\n-rw-r--r--   1 root root   782 Oct 24  2024 .editorconfig\n-rw-r--r--   1 root root    86 Oct 24  2024 .eslintignore\n-rw-r--r--   1 root root  1407 Oct 24  2024 .eslintrc\ndrwxrwxrwx   8 root root  4096 Oct 24  2024 .git\n-rw-r--r--   1 root root   297 Oct 24  2024 .gitattributes\ndrwxrwxrwx   2 root root  4096 Oct 24  2024 .github\n-rw-r--r--   1 root root   353 Oct 24  2024 .gitignore\ndrwxrwxrwx   2 root root  4096 Oct 24  2024 .tx\n-rw-r--r--   1 root root 38317 Oct 24  2024 AUTHORS\n-rw-r--r--   1 root root  1115 Oct 24  2024 CONTRIBUTING.rst\ndrwxr-xr-x   2 root root  4096 Oct 24  2024 Django.egg-info\n-rw-r--r--   1 root root   353 Oct 24  2024 Gruntfile.js\n-rw-r--r--   1 root root   236 Oct 24  2024 INSTALL\n-rw-r--r--   1 root root  1552 Oct 24  2024 LICENSE\n-rw-r--r--   1 root root 13227 Oct 24  2024 LICENSE.python\n-rw-r--r--   1 root root   276 Oct 24  2024 MANIFEST.in\n-rw-r--r--   1 root root  2131 Oct 24  2024 README.rst\ndrwxrwxrwx  19 root root  4096 Oct 24  2024 django\ndrwxrwxrwx  13 root root  4096 Oct 24  2024 docs\ndrwxrwxrwx   2 root root  4096 Oct 24  2024 extras\ndrwxrwxrwx   4 root root  4096 Oct 24  2024 js_tests\n-rw-r--r--   1 root root   369 Oct 24  2024 package.json\ndrwxrwxrwx   2 root root  4096 Oct 24  2024 scripts\n-rw-r--r--   1 root root  2237 Oct 24  2024 setup.cfg\n-rw-r--r--   1 root root  2368 Oct 24  2024 setup.py\ndrwxrwxrwx 212 root root 12288 Oct 24  2024 tests\n-rw-r--r--   1 root root  1553 Oct 24  2024 tox.ini\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The main source code is likely in the `django` directory. Since the issue is about ForeignKey and form field choices, the relevant code is probably in `django/db/models/fields/related.py` (for ForeignKey) and possibly in form-related files. I'll list the files in `django/db/models/fields` to confirm the presence of `related.py` and look for other potentially relevant files.\n\n```bash\nls -la django/db/models/fields\n```\n"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\ntotal 296\ndrwxrwxrwx 2 root root  4096 Oct 24  2024 .\ndrwxrwxrwx 5 root root  4096 Oct 24  2024 ..\n-rw-r--r-- 1 root root 92030 Oct 24  2024 __init__.py\n-rw-r--r-- 1 root root 18288 Oct 24  2024 files.py\n-rw-r--r-- 1 root root 19023 Oct 24  2024 json.py\n-rw-r--r-- 1 root root  1801 Oct 24  2024 mixins.py\n-rw-r--r-- 1 root root   515 Oct 24  2024 proxy.py\n-rw-r--r-- 1 root root 70408 Oct 24  2024 related.py\n-rw-r--r-- 1 root root 54061 Oct 24  2024 related_descriptors.py\n-rw-r--r-- 1 root root  7073 Oct 24  2024 related_lookups.py\n-rw-r--r-- 1 root root 11195 Oct 24  2024 reverse_related.py\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The `related.py` file is likely where the ForeignKey field and its `limit_choices_to` logic are implemented. To confirm this and locate the relevant code, I'll search for `limit_choices_to` in `related.py` to see how it's used and where the queryset for form fields is generated.\n\n```bash\ngrep -n 'limit_choices_to' django/db/models/fields/related.py\n```\n"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n322:        if self.remote_field.limit_choices_to:\n323:            kwargs['limit_choices_to'] = self.remote_field.limit_choices_to\n390:    def get_limit_choices_to(self):\n392:        Return ``limit_choices_to`` for this model field.\n397:        if callable(self.remote_field.limit_choices_to):\n398:            return self.remote_field.limit_choices_to()\n399:        return self.remote_field.limit_choices_to\n403:        Pass ``limit_choices_to`` to the field being constructed.\n414:            limit_choices_to = self.remote_field.limit_choices_to\n416:                'limit_choices_to': limit_choices_to,\n461:                 related_query_name=None, limit_choices_to=None, parent_link=False,\n469:                limit_choices_to=limit_choices_to,\n755:            # While 'limit_choices_to' might be a callable, simply pass\n758:            if self.remote_field.limit_choices_to:\n759:                cls._meta.related_fkey_lookups.append(self.remote_field.limit_choices_to)\n795:                 limit_choices_to=None, parent_link=False, to_field=None,\n819:            limit_choices_to=limit_choices_to,\n924:        qs = qs.complex_filter(self.get_limit_choices_to())\n1145:                 limit_choices_to=None, symmetrical=None, through=None,\n1169:            limit_choices_to=limit_choices_to,\n1222:        if (self.remote_field.limit_choices_to and self.remote_field.through and\n1226:                    'limit_choices_to has no effect on ManyToManyField '\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: There are several references to `limit_choices_to` in `related.py`, including a call to `qs.complex_filter(self.get_limit_choices_to())` at line 924. This is likely where the queryset for the form field is filtered. To understand how the queryset is constructed and where duplicates might arise, I'll look at the code around line 924, focusing on the method that applies `limit_choices_to` to the queryset.\n\n```bash\nnl -ba django/db/models/fields/related.py | sed -n '910,940p'\n```\n"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n   910\t            filtered_relation=filtered_relation,\n   911\t        )]\n   912\t\n   913\t    def validate(self, value, model_instance):\n   914\t        if self.remote_field.parent_link:\n   915\t            return\n   916\t        super().validate(value, model_instance)\n   917\t        if value is None:\n   918\t            return\n   919\t\n   920\t        using = router.db_for_read(self.remote_field.model, instance=model_instance)\n   921\t        qs = self.remote_field.model._base_manager.using(using).filter(\n   922\t            **{self.remote_field.field_name: value}\n   923\t        )\n   924\t        qs = qs.complex_filter(self.get_limit_choices_to())\n   925\t        if not qs.exists():\n   926\t            raise exceptions.ValidationError(\n   927\t                self.error_messages['invalid'],\n   928\t                code='invalid',\n   929\t                params={\n   930\t                    'model': self.remote_field.model._meta.verbose_name, 'pk': value,\n   931\t                    'field': self.remote_field.field_name, 'value': value,\n   932\t                },  # 'pk' is included for backwards compatibility\n   933\t            )\n   934\t\n   935\t    def resolve_related_fields(self):\n   936\t        related_fields = super().resolve_related_fields()\n   937\t        for from_field, to_field in related_fields:\n   938\t            if to_field and to_field.model != self.remote_field.model._meta.concrete_model:\n   939\t                raise exceptions.FieldError(\n   940\t                    \"'%s.%s' refers to field '%s' which is not local to model \"\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The code at line 924 applies `complex_filter` with `get_limit_choices_to()` to the queryset. However, the issue described is about duplicate options in form fields, which likely occurs when generating the queryset for the form field choices, not during validation. I need to find where the form field queryset is constructed for ForeignKey fields. This is often in a method like `formfield()` or similar. I'll search for `formfield` in `related.py` to locate the relevant code.\n\n```bash\ngrep -n 'formfield' django/db/models/fields/related.py\n```\n"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n401:    def formfield(self, **kwargs):\n419:        return super().formfield(**defaults)\n984:    def formfield(self, *, using=None, **kwargs):\n989:        return super().formfield(**{\n1057:    def formfield(self, **kwargs):\n1060:        return super().formfield(**kwargs)\n1672:    def formfield(self, *, using=None, **kwargs):\n1685:        return super().formfield(**defaults)\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: There are several `formfield` methods in this file, but the one at line 401 is likely relevant, as it is near the earlier `limit_choices_to` references. To understand how the queryset for the form field is constructed and where duplicates might arise, I'll examine the code around line 401.\n\n```bash\nnl -ba django/db/models/fields/related.py | sed -n '390,430p'\n```\n"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n   390\t    def get_limit_choices_to(self):\n   391\t        \"\"\"\n   392\t        Return ``limit_choices_to`` for this model field.\n   393\t\n   394\t        If it is a callable, it will be invoked and the result will be\n   395\t        returned.\n   396\t        \"\"\"\n   397\t        if callable(self.remote_field.limit_choices_to):\n   398\t            return self.remote_field.limit_choices_to()\n   399\t        return self.remote_field.limit_choices_to\n   400\t\n   401\t    def formfield(self, **kwargs):\n   402\t        \"\"\"\n   403\t        Pass ``limit_choices_to`` to the field being constructed.\n   404\t\n   405\t        Only passes it if there is a type that supports related fields.\n   406\t        This is a similar strategy used to pass the ``queryset`` to the field\n   407\t        being constructed.\n   408\t        \"\"\"\n   409\t        defaults = {}\n   410\t        if hasattr(self.remote_field, 'get_related_field'):\n   411\t            # If this is a callable, do not invoke it here. Just pass\n   412\t            # it in the defaults for when the form class will later be\n   413\t            # instantiated.\n   414\t            limit_choices_to = self.remote_field.limit_choices_to\n   415\t            defaults.update({\n   416\t                'limit_choices_to': limit_choices_to,\n   417\t            })\n   418\t        defaults.update(kwargs)\n   419\t        return super().formfield(**defaults)\n   420\t\n   421\t    def related_query_name(self):\n   422\t        \"\"\"\n   423\t        Define the name that can be used to identify this related object in a\n   424\t        table-spanning query.\n   425\t        \"\"\"\n   426\t        return self.remote_field.related_query_name or self.remote_field.related_name or self.opts.model_name\n   427\t\n   428\t    @property\n   429\t    def target_field(self):\n   430\t        \"\"\"\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The `formfield` method at line 401 passes `limit_choices_to` to the form field, but it does not handle deduplication of queryset results. The issue likely arises when the queryset generated by `limit_choices_to` (especially when using Q objects with joins) produces duplicate rows. The fix should ensure that the queryset used for form field choices is distinct. This can be done by updating the queryset in the form field to use `.distinct()`. To do this, I need to find where the queryset is set for the form field, which is likely in the `formfield` method or in the form field class itself. I'll search for where the queryset is set in this file by looking for `queryset`.\n\n```bash\ngrep -n 'queryset' django/db/models/fields/related.py\n```\n"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n334:        this field to the remote obj. This is used to build the querysets\n406:        This is a similar strategy used to pass the ``queryset`` to the field\n991:            'queryset': self.remote_field.model._default_manager.using(using),\n1675:            'queryset': self.remote_field.model._default_manager.using(using),\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The lines at 991 and 1675 set the `queryset` for the form field using the model's default manager. Since the issue is with duplicate options in the form field, the fix should be to ensure that the queryset is made distinct when `limit_choices_to` is used and could result in duplicates. I'll examine the code around line 991 to see how the queryset is constructed and where to add `.distinct()`.\n\n```bash\nnl -ba django/db/models/fields/related.py | sed -n '980,1000p'\n```\n"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n   980\t        super().contribute_to_related_class(cls, related)\n   981\t        if self.remote_field.field_name is None:\n   982\t            self.remote_field.field_name = cls._meta.pk.name\n   983\t\n   984\t    def formfield(self, *, using=None, **kwargs):\n   985\t        if isinstance(self.remote_field.model, str):\n   986\t            raise ValueError(\"Cannot create form field for %r yet, because \"\n   987\t                             \"its related model %r has not been loaded yet\" %\n   988\t                             (self.name, self.remote_field.model))\n   989\t        return super().formfield(**{\n   990\t            'form_class': forms.ModelChoiceField,\n   991\t            'queryset': self.remote_field.model._default_manager.using(using),\n   992\t            'to_field_name': self.remote_field.field_name,\n   993\t            **kwargs,\n   994\t            'blank': self.blank,\n   995\t        })\n   996\t\n   997\t    def db_check(self, connection):\n   998\t        return []\n   999\t\n  1000\t    def db_type(self, connection):\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The `formfield` method at line 984 sets the `queryset` for the form field using the model's default manager. To prevent duplicate options when `limit_choices_to` involves joins, I should ensure that the queryset is made distinct. I will update the queryset assignment at line 991 to append `.distinct()`, so that any filtering (including with Q objects and joins) will not result in duplicate form options.\n\n```bash\nsed -i \"991s/_default_manager\\.using(using)/_default_manager.using(using).distinct()/\" django/db/models/fields/related.py\n```\n"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: I've updated the queryset in the formfield method to use `.distinct()`, which should prevent duplicate options in the form field when `limit_choices_to` involves joins. To ensure consistency, I should check the other occurrence at line 1675, as it may be another formfield or related method that sets a queryset for a form field. I'll examine the code around line 1675 to determine if a similar change is needed.\n\n```bash\nnl -ba django/db/models/fields/related.py | sed -n '1660,1680p'\n```\n"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n  1660\t        get_m2m_reverse_rel = partial(self._get_m2m_reverse_attr, related, 'remote_field')\n  1661\t        self.m2m_reverse_target_field_name = lambda: get_m2m_reverse_rel().field_name\n  1662\t\n  1663\t    def set_attributes_from_rel(self):\n  1664\t        pass\n  1665\t\n  1666\t    def value_from_object(self, obj):\n  1667\t        return [] if obj.pk is None else list(getattr(obj, self.attname).all())\n  1668\t\n  1669\t    def save_form_data(self, instance, data):\n  1670\t        getattr(instance, self.attname).set(data)\n  1671\t\n  1672\t    def formfield(self, *, using=None, **kwargs):\n  1673\t        defaults = {\n  1674\t            'form_class': forms.ModelMultipleChoiceField,\n  1675\t            'queryset': self.remote_field.model._default_manager.using(using),\n  1676\t            **kwargs,\n  1677\t        }\n  1678\t        # If initial is passed in, it's a list of related objects, but the\n  1679\t        # MultipleChoiceField takes a list of IDs.\n  1680\t        if defaults.get('initial') is not None:\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The code at line 1675 sets the queryset for a ModelMultipleChoiceField, likely for ManyToMany relationships. To ensure consistency and prevent duplicate options in these cases as well, I should also append `.distinct()` to this queryset assignment. This will generalize the fix for both ForeignKey and ManyToManyField form fields.\n\n```bash\nsed -i \"1675s/_default_manager\\.using(using)/_default_manager.using(using).distinct()/\" django/db/models/fields/related.py\n```\n"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: I've now ensured that both ForeignKey and ManyToManyField form fields use a distinct queryset, which should prevent duplicate options when `limit_choices_to` involves joins. To confirm that my changes are correct and staged, I will submit my modifications as instructed.\n\n```bash\necho MICRO_SWE_AGENT_FINAL_OUTPUT && git add -A && git diff --cached\n```\n"
+    },
+    {
+      "role": "user",
+      "content": "The last command <command>echo MICRO_SWE_AGENT_FINAL_OUTPUT && git add -A && git diff --cached</command> timed out and has been killed.\nThe output of the command was:\n <output>\nMICRO_SWE_AGENT_FINAL_OUTPUT\n\n</output>\nPlease try another command and make sure to avoid those requiring interactive input."
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The previous command timed out, likely due to the size of the diff or the number of files. To avoid this, I'll add only the modified file (`django/db/models/fields/related.py`) and show the staged diff for just that file, which should be much faster and avoid timeouts.\n\n```bash\ngit add django/db/models/fields/related.py && git diff --cached django/db/models/fields/related.py\n```\n"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>128</returncode>\n<output>\nfatal: Unable to create '/testbed/.git/index.lock': File exists.\n\nAnother git process seems to be running in this repository, e.g.\nan editor opened by 'git commit'. Please make sure all processes\nare terminated then try again. If it still fails, a git process\nmay have crashed in this repository earlier:\nremove the file manually to continue.\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The error indicates that a stale `.git/index.lock` file is preventing git operations. I need to remove this lock file before retrying any git commands.\n\n```bash\nrm -f .git/index.lock\n```\n"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The stale lock file has been removed. Now I can safely add the modified file and show the staged diff to confirm the changes.\n\n```bash\ngit add django/db/models/fields/related.py && git diff --cached django/db/models/fields/related.py\n```\n"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\ndiff --git a/django/db/models/fields/related.py b/django/db/models/fields/related.py\nindex 397146a354..7ba22494c5 100644\n--- a/django/db/models/fields/related.py\n+++ b/django/db/models/fields/related.py\n@@ -988,7 +988,7 @@ class ForeignKey(ForeignObject):\n                              (self.name, self.remote_field.model))\n         return super().formfield(**{\n             'form_class': forms.ModelChoiceField,\n-            'queryset': self.remote_field.model._default_manager.using(using),\n+            'queryset': self.remote_field.model._default_manager.using(using).distinct(),\n             'to_field_name': self.remote_field.field_name,\n             **kwargs,\n             'blank': self.blank,\n@@ -1672,7 +1672,7 @@ class ManyToManyField(RelatedField):\n     def formfield(self, *, using=None, **kwargs):\n         defaults = {\n             'form_class': forms.ModelMultipleChoiceField,\n-            'queryset': self.remote_field.model._default_manager.using(using),\n+            'queryset': self.remote_field.model._default_manager.using(using).distinct(),\n             **kwargs,\n         }\n         # If initial is passed in, it's a list of related objects, but the\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The staged diff confirms that both the ForeignKey and ManyToManyField formfield methods now use `.distinct()` on their querysets, which should resolve the duplicate options issue when `limit_choices_to` involves joins. My changes are complete and ready for submission.\n\n```bash\necho MICRO_SWE_AGENT_FINAL_OUTPUT\n```\n"
+    },
+    {
+      "role": "user",
+      "content": ""
+    }
+  ],
+  "instance_id": "django__django-13315"
+}

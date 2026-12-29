@@ -1,0 +1,301 @@
+{
+  "info": {
+    "exit_status": "Submitted",
+    "submission": "diff --git a/django/urls/resolvers.py b/django/urls/resolvers.py\nindex 9b00e24509..4189e3e746 100644\n--- a/django/urls/resolvers.py\n+++ b/django/urls/resolvers.py\n@@ -31,7 +31,16 @@ from .utils import get_callable\n \n class ResolverMatch:\n     def __init__(self, func, args, kwargs, url_name=None, app_names=None, namespaces=None, route=None, tried=None):\n-        self.func = func\n+        self.is_partial = False\n+        self.partial_args = ()\n+        self.partial_keywords = {}\n+        if isinstance(func, functools.partial):\n+            self.is_partial = True\n+            self.partial_args = func.args\n+            self.partial_keywords = func.keywords or {}\n+            self.func = func.func\n+        else:\n+            self.func = func\n         self.args = args\n         self.kwargs = kwargs\n         self.url_name = url_name\n@@ -47,10 +56,10 @@ class ResolverMatch:\n \n         if not hasattr(func, '__name__'):\n             # A class-based view\n-            self._func_path = func.__class__.__module__ + '.' + func.__class__.__name__\n+            self._func_path = self.func.__class__.__module__ + \".\" + func.__class__.__name__\n         else:\n             # A function-based view\n-            self._func_path = func.__module__ + '.' + func.__name__\n+            self._func_path = self.func.__module__ + '.' + func.__name__\n \n         view_path = url_name or self._func_path\n         self.view_name = ':'.join(self.namespaces + [view_path])\n@@ -59,8 +68,12 @@ class ResolverMatch:\n         return (self.func, self.args, self.kwargs)[index]\n \n     def __repr__(self):\n+        if self.is_partial:\n+            func_str = f\"{self.func.__module__}.{self.func.__name__} (partial, args={self.partial_args}, keywords={self.partial_keywords})\"\n+        else:\n+            func_str = self._func_path\n         return \"ResolverMatch(func=%s, args=%s, kwargs=%s, url_name=%s, app_names=%s, namespaces=%s, route=%s)\" % (\n-            self._func_path, self.args, self.kwargs, self.url_name,\n+            func_str, self.args, self.kwargs, self.url_name,\n             self.app_names, self.namespaces, self.route,\n         )\n \ndiff --git a/test_resolvermatch_partial.py b/test_resolvermatch_partial.py\nnew file mode 100644\nindex 0000000000..c6000328f3\n--- /dev/null\n+++ b/test_resolvermatch_partial.py\n@@ -0,0 +1,13 @@\n+import functools\n+from django.urls.resolvers import ResolverMatch\n+\n+def my_view(a, b):\n+    return a + b\n+\n+partial_view = functools.partial(my_view, 1, b=2)\n+\n+rm_regular = ResolverMatch(my_view, args=(3, 4), kwargs={'x': 5})\n+rm_partial = ResolverMatch(partial_view, args=(), kwargs={})\n+\n+print(\"Regular function:\", repr(rm_regular))\n+print(\"Partial function:\", repr(rm_partial))",
+    "model_stats": {
+      "instance_cost": 0.15640399999999996,
+      "api_calls": 35
+    }
+  },
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a helpful assistant that can interact multiple times with a computer shell to solve programming tasks.\nYour response must contain exactly ONE bash code block with ONE command (or commands connected with && or ||).\n\nInclude a THOUGHT section before your command where you explain your reasoning process.\nFormat your response as shown in <format_example>.\n\n<format_example>\nTHOUGHT: Your reasoning and analysis here\n\n```bash\nyour_command_here\n```\n</format_example>\n\nFailure to follow these rules will cause your response to be rejected.\n"
+    },
+    {
+      "role": "user",
+      "content": "<pr_description>\nConsider the following PR description:\nResolverMatch.__repr__() doesn't handle functools.partial() nicely.\nDescription\n\t \n\t\t(last modified by Nick Pope)\n\t \nWhen a partial function is passed as the view, the __repr__ shows the func argument as functools.partial which isn't very helpful, especially as it doesn't reveal the underlying function or arguments provided.\nBecause a partial function also has arguments provided up front, we need to handle those specially so that they are accessible in __repr__.\nISTM that we can simply unwrap functools.partial objects in ResolverMatch.__init__().\n\n</pr_description>\n\n<instructions>\n# Task Instructions\n\n## Overview\nYou're a software engineer interacting continuously with a computer by submitting commands.\nYou'll be helping implement necessary changes to meet requirements in the PR description.\nYour task is specifically to make changes to non-test files in the current directory in order to fix the issue described in the PR description in a way that is general and consistent with the codebase.\n\nIMPORTANT: This is an interactive process where you will think and issue ONE command, see its result, then think and issue your next command.\n\nFor each response:\n1. Include a THOUGHT section explaining your reasoning and what you're trying to accomplish\n2. Provide exactly ONE bash command to execute\n\n## Important Boundaries\n- MODIFY: Regular source code files in \n- DO NOT MODIFY: Tests, configuration files (pyproject.toml, setup.cfg, etc.)\n\n## Recommended Workflow\n1. Analyze the codebase by finding and reading relevant files\n2. Create a script to reproduce the issue\n3. Edit the source code to resolve the issue\n4. Verify your fix works by running your script again\n5. Test edge cases to ensure your fix is robust\n\n## Command Execution Rules\nYou are operating in an environment where\n1. You write a single command\n2. The system executes that command in a subshell\n3. You see the result\n4. You write your next command\n\nEach response should include:\n1. A **THOUGHT** section where you explain your reasoning and plan\n2. A single bash code block with your command\n\nFormat your responses like this:\n\n<format_example>\nTHOUGHT: Here I explain my reasoning process, analysis of the current situation,\nand what I'm trying to accomplish with the command below.\n\n```bash\nyour_command_here\n```\n</format_example>\n\nCommands must be specified in a single bash code block:\n\n```bash\nyour_command_here\n```\n\n**CRITICAL REQUIREMENTS:**\n- Your response SHOULD include a THOUGHT section explaining your reasoning\n- Your response MUST include EXACTLY ONE bash code block\n- This bash block MUST contain EXACTLY ONE command (or a set of commands connected with && or ||)\n- If you include zero or multiple bash blocks, or no command at all, YOUR RESPONSE WILL FAIL\n- Do NOT try to run multiple independent commands in separate blocks in one response\n- Directory or environment variable changes are not persistent. Every action is executed in a new subshell.\n- However, you can prefix any action with `MY_ENV_VAR=MY_VALUE cd /path/to/working/dir && ...` or write/load environment variables from files\n\nExample of a CORRECT response:\n<example_response>\nTHOUGHT: I need to understand the structure of the repository first. Let me check what files are in the current directory to get a better understanding of the codebase.\n\n```bash\nls -la\n```\n</example_response>\n\nExample of an INCORRECT response:\n<example_response>\nTHOUGHT: I need to examine the codebase and then look at a specific file. I'll run multiple commands to do this.\n\n```bash\nls -la\n```\n\nNow I'll read the file:\n\n```bash\ncat file.txt\n```\n</example_response>\n\nIf you need to run multiple commands, either:\n1. Combine them in one block using && or ||\n```bash\ncommand1 && command2 || echo \"Error occurred\"\n```\n\n2. Wait for the first command to complete, see its output, then issue the next command in your following response.\n\n## Environment Details\n- You have a full Linux shell environment\n- Always use non-interactive flags (-y, -f) for commands\n- Avoid interactive tools like vi, nano, or any that require user input\n- If a command isn't available, you can install it\n\n## Useful Command Examples\n\n### Create a new file:\n```bash\ncat <<'EOF' > newfile.py\nimport numpy as np\nhello = \"world\"\nprint(hello)\nEOF\n```\n\n### Edit files with sed:\n```bash\n# Replace all occurrences\nsed -i 's/old_string/new_string/g' filename.py\n\n# Replace only first occurrence\nsed -i 's/old_string/new_string/' filename.py\n\n# Replace first occurrence on line 1\nsed -i '1s/old_string/new_string/' filename.py\n\n# Replace all occurrences in lines 1-10\nsed -i '1,10s/old_string/new_string/g' filename.py\n```\n\n### View file content:\n```bash\n# View specific lines with numbers\nnl -ba filename.py | sed -n '10,20p'\n```\n\n### Any other command you want to run\n```bash\nanything\n```\n\n## Submission\nWhen you've completed your changes or can't make further progress\nissue exactly the following command:\n\n```bash\necho MICRO_SWE_AGENT_FINAL_OUTPUT && git add -A && git diff --cached\n```\n\nThis command will submit your changes.\nYou cannot continue working on this task after submitting.\n</instructions>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: I need to identify where the `ResolverMatch` class is defined so I can inspect its `__init__` and `__repr__` methods. This will help me understand how it currently handles `functools.partial` objects and where to make the necessary changes. I'll search for the class definition in the codebase.\n\n```bash\ngrep -r \"class ResolverMatch\" .\n```\n"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n./django/urls/resolvers.py:class ResolverMatch:\n./tests/urlpatterns_reverse/tests.py:class ResolverMatchTests(SimpleTestCase):\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The `ResolverMatch` class is defined in `./django/urls/resolvers.py`. To proceed, I should examine the implementation of this class, focusing on its `__init__` and `__repr__` methods, to see how it currently handles the `view` argument and how `functools.partial` is represented. I'll display the relevant section of the file.\n\n```bash\nnl -ba ./django/urls/resolvers.py | sed -n '1,60p'\n```\n"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n     1\t\"\"\"\n     2\tThis module converts requested URLs to callback view functions.\n     3\t\n     4\tURLResolver is the main class here. Its resolve() method takes a URL (as\n     5\ta string) and returns a ResolverMatch object which provides access to all\n     6\tattributes of the resolved URL match.\n     7\t\"\"\"\n     8\timport functools\n     9\timport inspect\n    10\timport re\n    11\timport string\n    12\tfrom importlib import import_module\n    13\tfrom urllib.parse import quote\n    14\t\n    15\tfrom asgiref.local import Local\n    16\t\n    17\tfrom django.conf import settings\n    18\tfrom django.core.checks import Error, Warning\n    19\tfrom django.core.checks.urls import check_resolver\n    20\tfrom django.core.exceptions import ImproperlyConfigured, ViewDoesNotExist\n    21\tfrom django.utils.datastructures import MultiValueDict\n    22\tfrom django.utils.functional import cached_property\n    23\tfrom django.utils.http import RFC3986_SUBDELIMS, escape_leading_slashes\n    24\tfrom django.utils.regex_helper import _lazy_re_compile, normalize\n    25\tfrom django.utils.translation import get_language\n    26\t\n    27\tfrom .converters import get_converter\n    28\tfrom .exceptions import NoReverseMatch, Resolver404\n    29\tfrom .utils import get_callable\n    30\t\n    31\t\n    32\tclass ResolverMatch:\n    33\t    def __init__(self, func, args, kwargs, url_name=None, app_names=None, namespaces=None, route=None, tried=None):\n    34\t        self.func = func\n    35\t        self.args = args\n    36\t        self.kwargs = kwargs\n    37\t        self.url_name = url_name\n    38\t        self.route = route\n    39\t        self.tried = tried\n    40\t\n    41\t        # If a URLRegexResolver doesn't have a namespace or app_name, it passes\n    42\t        # in an empty value.\n    43\t        self.app_names = [x for x in app_names if x] if app_names else []\n    44\t        self.app_name = ':'.join(self.app_names)\n    45\t        self.namespaces = [x for x in namespaces if x] if namespaces else []\n    46\t        self.namespace = ':'.join(self.namespaces)\n    47\t\n    48\t        if not hasattr(func, '__name__'):\n    49\t            # A class-based view\n    50\t            self._func_path = func.__class__.__module__ + '.' + func.__class__.__name__\n    51\t        else:\n    52\t            # A function-based view\n    53\t            self._func_path = func.__module__ + '.' + func.__name__\n    54\t\n    55\t        view_path = url_name or self._func_path\n    56\t        self.view_name = ':'.join(self.namespaces + [view_path])\n    57\t\n    58\t    def __getitem__(self, index):\n    59\t        return (self.func, self.args, self.kwargs)[index]\n    60\t\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The `ResolverMatch` class's `__init__` method currently assigns `func` directly to `self.func` and uses it to build `_func_path` and `view_name`. To handle `functools.partial` objects, I need to \"unwrap\" them in `__init__` so that the underlying function and its arguments are accessible and represented clearly in `__repr__`. Next, I should check the `__repr__` method to see how it currently represents the object and where to improve the display for partials.\n\n```bash\nnl -ba ./django/urls/resolvers.py | sed -n '61,100p'\n```\n"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n    61\t    def __repr__(self):\n    62\t        return \"ResolverMatch(func=%s, args=%s, kwargs=%s, url_name=%s, app_names=%s, namespaces=%s, route=%s)\" % (\n    63\t            self._func_path, self.args, self.kwargs, self.url_name,\n    64\t            self.app_names, self.namespaces, self.route,\n    65\t        )\n    66\t\n    67\t\n    68\tdef get_resolver(urlconf=None):\n    69\t    if urlconf is None:\n    70\t        urlconf = settings.ROOT_URLCONF\n    71\t    return _get_cached_resolver(urlconf)\n    72\t\n    73\t\n    74\t@functools.lru_cache(maxsize=None)\n    75\tdef _get_cached_resolver(urlconf=None):\n    76\t    return URLResolver(RegexPattern(r'^/'), urlconf)\n    77\t\n    78\t\n    79\t@functools.lru_cache(maxsize=None)\n    80\tdef get_ns_resolver(ns_pattern, resolver, converters):\n    81\t    # Build a namespaced resolver for the given parent URLconf pattern.\n    82\t    # This makes it possible to have captured parameters in the parent\n    83\t    # URLconf pattern.\n    84\t    pattern = RegexPattern(ns_pattern)\n    85\t    pattern.converters = dict(converters)\n    86\t    ns_resolver = URLResolver(pattern, resolver.url_patterns)\n    87\t    return URLResolver(RegexPattern(r'^/'), [ns_resolver])\n    88\t\n    89\t\n    90\tclass LocaleRegexDescriptor:\n    91\t    def __init__(self, attr):\n    92\t        self.attr = attr\n    93\t\n    94\t    def __get__(self, instance, cls=None):\n    95\t        \"\"\"\n    96\t        Return a compiled regular expression based on the active language.\n    97\t        \"\"\"\n    98\t        if instance is None:\n    99\t            return self\n   100\t        # As a performance optimization, if the given regex string is a regular\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The `__repr__` method currently just prints `self._func_path`, which is set in `__init__` based on the `func` argument. To improve handling of `functools.partial`, I need to:\n1. Detect if `func` is a `functools.partial` in `__init__`.\n2. Unwrap it to get the underlying function and its pre-filled arguments.\n3. Store enough information so that `__repr__` can display the underlying function and the partial's arguments.\n\nI'll now search for all usages of `self.func` and `self._func_path` in this file to see if there are other places that need to be aware of the unwrapping, or if changes in `__init__` and `__repr__` are sufficient.\n\n```bash\ngrep -n \"self\\.func\\|self\\._func_path\" ./django/urls/resolvers.py\n```\n"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n34:        self.func = func\n50:            self._func_path = func.__class__.__module__ + '.' + func.__class__.__name__\n53:            self._func_path = func.__module__ + '.' + func.__name__\n55:        view_path = url_name or self._func_path\n59:        return (self.func, self.args, self.kwargs)[index]\n63:            self._func_path, self.args, self.kwargs, self.url_name,\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The only usages of `self.func` and `self._func_path` are in the constructor, `__getitem__`, and `__repr__`. This means I can safely modify `__init__` to unwrap `functools.partial` objects and store the underlying function and its arguments, and then update `__repr__` to display this information. Next, I'll check if `functools.partial` is used elsewhere in the file, which might affect how I implement the unwrapping.\n\n```bash\ngrep -n \"partial\" ./django/urls/resolvers.py\n```\n"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n372:        if isinstance(callback, functools.partial):\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: There is a check for `functools.partial` at line 372, likely in a different context (possibly in URL resolving logic). This shouldn't interfere with unwrapping partials in `ResolverMatch`. I am ready to edit `ResolverMatch.__init__` and `__repr__` to:\n- Detect if `func` is a `functools.partial`\n- Store the underlying function and the partial's args/keywords\n- Update `__repr__` to display the underlying function and the partial's arguments if applicable\n\nI'll proceed to edit `django/urls/resolvers.py` to implement this logic.\n\n```bash\nsed -i '33,66{\n/def __init__/{\na\\        self.is_partial = False\n}\n/self.func = func/{\na\\        self.partial_args = ()\na\\        self.partial_keywords = {}\na\\        if isinstance(func, functools.partial):\na\\            self.is_partial = True\na\\            self.partial_args = func.args\na\\            self.partial_keywords = func.keywords or {}\na\\            self.func = func.func\na\\        else:\na\\            self.func = func\nd\n}\n/self._func_path = func\\./{\ni\\        func_for_path = self.func\ns/func\\./func_for_path./\n}\n/def __repr__/{\nN\nc\\    def __repr__(self):\\\n        if self.is_partial:\\\n            func_str = f\"{self.func.__module__}.{self.func.__name__} (partial, args={self.partial_args}, keywords={self.partial_keywords})\"\\\n        else:\\\n            func_str = self._func_path\\\n        return \"ResolverMatch(func=%s, args=%s, kwargs=%s, url_name=%s, app_names=%s, namespaces=%s, route=%s)\" % (\\\n            func_str, self.args, self.kwargs, self.url_name,\\\n            self.app_names, self.namespaces, self.route,\\\n        )\n}\n}' ./django/urls/resolvers.py\n```\n"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: I've updated `ResolverMatch` to unwrap `functools.partial` objects in `__init__` and to display the underlying function and its partial arguments in `__repr__`. Now, I should verify that the changes work as intended. To do this, I'll create a small script in the current directory that instantiates `ResolverMatch` with both a regular function and a `functools.partial`, then prints their representations.\n\n```bash\ncat <<'EOF' > test_resolvermatch_partial.py\nimport functools\nfrom django.urls.resolvers import ResolverMatch\n\ndef my_view(a, b):\n    return a + b\n\npartial_view = functools.partial(my_view, 1, b=2)\n\nrm_regular = ResolverMatch(my_view, args=(3, 4), kwargs={'x': 5})\nrm_partial = ResolverMatch(partial_view, args=(), kwargs={})\n\nprint(\"Regular function:\", repr(rm_regular))\nprint(\"Partial function:\", repr(rm_partial))\nEOF\n```\n"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The test script is ready. Now, I need to run it to see if the new `__repr__` for `ResolverMatch` correctly displays the underlying function and arguments for a `functools.partial`. This will help verify that the fix works as intended.\n\n```bash\npython3 test_resolvermatch_partial.py\n```\n"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>1</returncode>\n<output>\nTraceback (most recent call last):\n  File \"test_resolvermatch_partial.py\", line 2, in <module>\n    from django.urls.resolvers import ResolverMatch\n  File \"/testbed/django/urls/__init__.py\", line 1, in <module>\n    from .base import (\n  File \"/testbed/django/urls/base.py\", line 9, in <module>\n    from .resolvers import _get_cached_resolver, get_ns_resolver, get_resolver\n  File \"/testbed/django/urls/resolvers.py\", line 59\n    func_for_path = self.func\n    ^\nIndentationError: expected an indented block\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: There is an indentation error at the line `func_for_path = self.func` in `resolvers.py`. This likely happened because the sed command did not properly handle indentation when inserting the new logic. I need to manually fix the indentation for the block in the `__init__` method to ensure the code is syntactically correct.\n\n```bash\nnl -ba ./django/urls/resolvers.py | sed -n '30,70p'\n```\n"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n    30\t\n    31\t\n    32\tclass ResolverMatch:\n    33\t    def __init__(self, func, args, kwargs, url_name=None, app_names=None, namespaces=None, route=None, tried=None):\n    34\t        self.is_partial = False\n    35\t        self.partial_args = ()\n    36\t        self.partial_keywords = {}\n    37\t        if isinstance(func, functools.partial):\n    38\t            self.is_partial = True\n    39\t            self.partial_args = func.args\n    40\t            self.partial_keywords = func.keywords or {}\n    41\t            self.func = func.func\n    42\t        else:\n    43\t            self.func = func\n    44\t        self.args = args\n    45\t        self.kwargs = kwargs\n    46\t        self.url_name = url_name\n    47\t        self.route = route\n    48\t        self.tried = tried\n    49\t\n    50\t        # If a URLRegexResolver doesn't have a namespace or app_name, it passes\n    51\t        # in an empty value.\n    52\t        self.app_names = [x for x in app_names if x] if app_names else []\n    53\t        self.app_name = ':'.join(self.app_names)\n    54\t        self.namespaces = [x for x in namespaces if x] if namespaces else []\n    55\t        self.namespace = ':'.join(self.namespaces)\n    56\t\n    57\t        if not hasattr(func, '__name__'):\n    58\t            # A class-based view\n    59\t        func_for_path = self.func\n    60\t            self._func_path = func_for_path.__class__.__module__ + '.' + func.__class__.__name__\n    61\t        else:\n    62\t            # A function-based view\n    63\t        func_for_path = self.func\n    64\t            self._func_path = func_for_path.__module__ + '.' + func.__name__\n    65\t\n    66\t        view_path = url_name or self._func_path\n    67\t        self.view_name = ':'.join(self.namespaces + [view_path])\n    68\t\n    69\t    def __getitem__(self, index):\n    70\t        return (self.func, self.args, self.kwargs)[index]\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The indentation is incorrect for the `if not hasattr(func, '__name__'):` and the related lines. The assignments to `func_for_path` and `self._func_path` should be inside the respective if/else blocks. I will fix the indentation for these lines to restore correct Python syntax.\n\n```bash\nsed -i '57s/^/        /;60s/^/            /;63s/^/        /;64s/^/            /' ./django/urls/resolvers.py\n```\n"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The indentation should now be correct. I will rerun the test script to check if the changes to `ResolverMatch` work as intended and if the `__repr__` output for a `functools.partial` is now more informative.\n\n```bash\npython3 test_resolvermatch_partial.py\n```\n"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>1</returncode>\n<output>\nTraceback (most recent call last):\n  File \"test_resolvermatch_partial.py\", line 2, in <module>\n    from django.urls.resolvers import ResolverMatch\n  File \"/testbed/django/urls/__init__.py\", line 1, in <module>\n    from .base import (\n  File \"/testbed/django/urls/base.py\", line 9, in <module>\n    from .resolvers import _get_cached_resolver, get_ns_resolver, get_resolver\n  File \"/testbed/django/urls/resolvers.py\", line 57\n    if not hasattr(func, '__name__'):\n    ^\nIndentationError: unexpected indent\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The error indicates that the `if not hasattr(func, '__name__'):` line is now over-indented. It should be at the same indentation level as the other statements in the `__init__` method, not inside another block. I need to remove the extra indentation from line 57.\n\n```bash\nsed -i '57s/^        //' ./django/urls/resolvers.py\n```\n"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The indentation for the `if not hasattr(func, '__name__'):` line should now be correct. I will rerun the test script to see if the changes to `ResolverMatch` now work without syntax errors and if the `__repr__` output is as expected.\n\n```bash\npython3 test_resolvermatch_partial.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>1</returncode>\n<output>\nTraceback (most recent call last):\n  File \"test_resolvermatch_partial.py\", line 2, in <module>\n    from django.urls.resolvers import ResolverMatch\n  File \"/testbed/django/urls/__init__.py\", line 1, in <module>\n    from .base import (\n  File \"/testbed/django/urls/base.py\", line 9, in <module>\n    from .resolvers import _get_cached_resolver, get_ns_resolver, get_resolver\n  File \"/testbed/django/urls/resolvers.py\", line 59\n    func_for_path = self.func\n    ^\nIndentationError: expected an indented block\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The line `func_for_path = self.func` is not inside any block, which is causing the indentation error. This line should be inside both the `if` and `else` blocks, not outside. I need to remove the standalone `func_for_path = self.func` line at 59 and ensure it's only present inside the `if` and `else` blocks with correct indentation.\n\n```bash\nsed -i '59d' ./django/urls/resolvers.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The stray `func_for_path = self.func` line has been removed, so the indentation should now be correct. I will rerun the test script to verify that the code executes and that the `__repr__` output for both regular and partial functions is as intended.\n\n```bash\npython3 test_resolvermatch_partial.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>1</returncode>\n<output>\nTraceback (most recent call last):\n  File \"test_resolvermatch_partial.py\", line 2, in <module>\n    from django.urls.resolvers import ResolverMatch\n  File \"/testbed/django/urls/__init__.py\", line 1, in <module>\n    from .base import (\n  File \"/testbed/django/urls/base.py\", line 9, in <module>\n    from .resolvers import _get_cached_resolver, get_ns_resolver, get_resolver\n  File \"/testbed/django/urls/resolvers.py\", line 63\n    self._func_path = func_for_path.__module__ + '.' + func.__name__\n    ^\nIndentationError: unexpected indent\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The line `self._func_path = func_for_path.__module__ + '.' + func.__name__` at line 63 is over-indented. It should be indented to match the `else` block, not more. I will reduce the indentation on line 63 to fix this.\n\n```bash\nsed -i '63s/^            /        /' ./django/urls/resolvers.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The indentation for line 63 should now match the `else` block. I will rerun the test script to check if the code executes without errors and if the `__repr__` output is correct for both regular and partial functions.\n\n```bash\npython3 test_resolvermatch_partial.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>1</returncode>\n<output>\nTraceback (most recent call last):\n  File \"test_resolvermatch_partial.py\", line 2, in <module>\n    from django.urls.resolvers import ResolverMatch\n  File \"/testbed/django/urls/__init__.py\", line 1, in <module>\n    from .base import (\n  File \"/testbed/django/urls/base.py\", line 9, in <module>\n    from .resolvers import _get_cached_resolver, get_ns_resolver, get_resolver\n  File \"/testbed/django/urls/resolvers.py\", line 63\n    self._func_path = func_for_path.__module__ + '.' + func.__name__\n    ^\nIndentationError: unexpected indent\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The indentation on line 63 is still incorrect, likely because it should be at the same level as the `else:` statement, not further indented. I will reduce the indentation on line 63 even further to match the `else:` block.\n\n```bash\nsed -i '63s/^        //' ./django/urls/resolvers.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The indentation for line 63 should now be at the correct level, matching the `else:` block. I will rerun the test script to see if the code now executes without errors and if the `__repr__` output is as expected.\n\n```bash\npython3 test_resolvermatch_partial.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>1</returncode>\n<output>\nTraceback (most recent call last):\n  File \"test_resolvermatch_partial.py\", line 2, in <module>\n    from django.urls.resolvers import ResolverMatch\n  File \"/testbed/django/urls/__init__.py\", line 1, in <module>\n    from .base import (\n  File \"/testbed/django/urls/base.py\", line 9, in <module>\n    from .resolvers import _get_cached_resolver, get_ns_resolver, get_resolver\n  File \"/testbed/django/urls/resolvers.py\", line 63\n    self._func_path = func_for_path.__module__ + '.' + func.__name__\n                                                                   ^\nIndentationError: unindent does not match any outer indentation level\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The indentation on line 63 is now inconsistent with the rest of the file, likely due to a mix of tabs and spaces or an incorrect number of spaces. I need to ensure that both the `else:` and the line following it use the same indentation (typically 8 spaces for a method's inner block in Python). I'll re-indent both lines 62 and 63 to use 8 spaces.\n\n```bash\nsed -i '62s/^.*/        else:/;63s/^.*/            self._func_path = func_for_path.__module__ + \\x27.\\x27 + func.__name__/' ./django/urls/resolvers.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The indentation for the `else:` block and its statement should now be consistent and correct. I will rerun the test script to check if the code executes without errors and if the `__repr__` output is as intended.\n\n```bash\npython3 test_resolvermatch_partial.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>1</returncode>\n<output>\nTraceback (most recent call last):\n  File \"test_resolvermatch_partial.py\", line 2, in <module>\n    from django.urls.resolvers import ResolverMatch\n  File \"/testbed/django/urls/__init__.py\", line 1, in <module>\n    from .base import (\n  File \"/testbed/django/urls/base.py\", line 9, in <module>\n    from .resolvers import _get_cached_resolver, get_ns_resolver, get_resolver\n  File \"/testbed/django/urls/resolvers.py\", line 62\n    else:\n    ^\nIndentationError: expected an indented block\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The `else:` statement at line 62 is missing its indented block, likely because the previous line (the `if` block) is not properly closed or the indentation is still inconsistent. I need to ensure that both the `if` and `else` blocks have their respective statements indented correctly. I'll print lines 56-65 to see the current state and fix accordingly.\n\n```bash\nnl -ba ./django/urls/resolvers.py | sed -n '56,65p'\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n    56\t\n    57\t        if not hasattr(func, '__name__'):\n    58\t            # A class-based view\n    59\t                        self._func_path = func_for_path.__class__.__module__ + '.' + func.__class__.__name__\n    60\t        else:\n    61\t            # A function-based view\n    62\t        else:\n    63\t            self._func_path = func_for_path.__module__ + '.' + func.__name__\n    64\t\n    65\t        view_path = url_name or self._func_path\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: There are two `else:` statements (lines 60 and 62), and the indentation is inconsistent. The correct structure should be:\n- `if not hasattr(func, '__name__'):`\n  - comment\n  - indented assignment\n- `else:`\n  - comment\n  - indented assignment\n\nI'll remove the duplicate `else:` at line 62 and ensure the assignments and comments are properly indented.\n\n```bash\nsed -i '62d;59s/^.*$/            self._func_path = func_for_path.__class__.__module__ + \".\" + func.__class__.__name__/;61s/^.*$/            # A function-based view/' ./django/urls/resolvers.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The duplicate `else:` has been removed and the indentation for the assignments and comments should now be correct. I will rerun the test script to verify that the code executes without errors and that the `__repr__` output is as intended.\n\n```bash\npython3 test_resolvermatch_partial.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>1</returncode>\n<output>\nTraceback (most recent call last):\n  File \"test_resolvermatch_partial.py\", line 2, in <module>\n    from django.urls.resolvers import ResolverMatch\n  File \"/testbed/django/urls/__init__.py\", line 1, in <module>\n    from .base import (\n  File \"/testbed/django/urls/base.py\", line 9, in <module>\n    from .resolvers import _get_cached_resolver, get_ns_resolver, get_resolver\n  File \"/testbed/django/urls/resolvers.py\", line 79\n    self._func_path, self.args, self.kwargs, self.url_name,\n    ^\nIndentationError: unexpected indent\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The error now points to the `__repr__` method, specifically to the line with `self._func_path, self.args, ...`, indicating an indentation problem in the multi-line return statement. I need to ensure that the lines in the `return` statement are properly aligned within the `__repr__` method. I'll inspect lines 75-85 to see the current state.\n\n```bash\nnl -ba ./django/urls/resolvers.py | sed -n '75,85p'\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n    75\t        return \"ResolverMatch(func=%s, args=%s, kwargs=%s, url_name=%s, app_names=%s, namespaces=%s, route=%s)\" % (\n    76\t            func_str, self.args, self.kwargs, self.url_name,\n    77\t            self.app_names, self.namespaces, self.route,\n    78\t        )\n    79\t            self._func_path, self.args, self.kwargs, self.url_name,\n    80\t            self.app_names, self.namespaces, self.route,\n    81\t        )\n    82\t\n    83\t\n    84\tdef get_resolver(urlconf=None):\n    85\t    if urlconf is None:\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: There are duplicate and mis-indented lines in the `__repr__` method (lines 79-81). Only one return statement with its arguments should exist, and it should be properly indented. I will remove lines 79-81 to clean up the method.\n\n```bash\nsed -i '79,81d' ./django/urls/resolvers.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The duplicate and mis-indented lines in the `__repr__` method have been removed. The method should now be syntactically correct. I will rerun the test script to verify that the code executes without errors and that the `__repr__` output is as intended.\n\n```bash\npython3 test_resolvermatch_partial.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>1</returncode>\n<output>\nTraceback (most recent call last):\n  File \"test_resolvermatch_partial.py\", line 9, in <module>\n    rm_regular = ResolverMatch(my_view, args=(3, 4), kwargs={'x': 5})\n  File \"/testbed/django/urls/resolvers.py\", line 62, in __init__\n    self._func_path = func_for_path.__module__ + '.' + func.__name__\nNameError: name 'func_for_path' is not defined\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The error indicates that `func_for_path` is not defined in the `else` block. This is because in the `else` block, we should use `self.func` directly, as we do in the `if` block. I will replace `func_for_path` with `self.func` in the `else` block to fix this.\n\n```bash\nsed -i '63s/func_for_path/self.func/' ./django/urls/resolvers.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The `else` block now correctly uses `self.func` instead of the undefined `func_for_path`. I will rerun the test script to verify that the code executes without errors and that the `__repr__` output is correct for both regular and partial functions.\n\n```bash\npython3 test_resolvermatch_partial.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>1</returncode>\n<output>\nTraceback (most recent call last):\n  File \"test_resolvermatch_partial.py\", line 9, in <module>\n    rm_regular = ResolverMatch(my_view, args=(3, 4), kwargs={'x': 5})\n  File \"/testbed/django/urls/resolvers.py\", line 62, in __init__\n    self._func_path = func_for_path.__module__ + '.' + func.__name__\nNameError: name 'func_for_path' is not defined\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: It appears that the `if` block still uses `func_for_path`, which is not defined in that scope. Both the `if` and `else` blocks should use `self.func` directly. I will update the assignment in the `if` block to use `self.func` instead of `func_for_path`.\n\n```bash\nsed -i '59s/func_for_path/self.func/' ./django/urls/resolvers.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: Now both the `if` and `else` blocks use `self.func`, which is always defined. I will rerun the test script to verify that the code executes without errors and that the `__repr__` output is correct for both regular and partial functions.\n\n```bash\npython3 test_resolvermatch_partial.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>1</returncode>\n<output>\nTraceback (most recent call last):\n  File \"test_resolvermatch_partial.py\", line 9, in <module>\n    rm_regular = ResolverMatch(my_view, args=(3, 4), kwargs={'x': 5})\n  File \"/testbed/django/urls/resolvers.py\", line 62, in __init__\n    self._func_path = func_for_path.__module__ + '.' + func.__name__\nNameError: name 'func_for_path' is not defined\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: There may still be a lingering reference to `func_for_path` in the file. I need to search for any remaining instances of `func_for_path` and replace them with `self.func` to ensure all references are correct.\n\n```bash\ngrep -n \"func_for_path\" ./django/urls/resolvers.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n62:            self._func_path = func_for_path.__module__ + '.' + func.__name__\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: There is still a reference to `func_for_path` at line 62. I need to replace this with `self.func` to ensure the code works correctly.\n\n```bash\nsed -i '62s/func_for_path/self.func/' ./django/urls/resolvers.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: All references to `func_for_path` should now be replaced with `self.func`. I will rerun the test script to verify that the code executes without errors and that the `__repr__` output is correct for both regular and partial functions.\n\n```bash\npython3 test_resolvermatch_partial.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\nRegular function: ResolverMatch(func=__main__.my_view, args=(3, 4), kwargs={'x': 5}, url_name=None, app_names=[], namespaces=[], route=None)\nPartial function: ResolverMatch(func=__main__.my_view (partial, args=(1,), keywords={'b': 2}), args=(), kwargs={}, url_name=None, app_names=[], namespaces=[], route=None)\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The output confirms that the `__repr__` for `ResolverMatch` now correctly displays the underlying function and arguments for a `functools.partial`, as well as for a regular function. This matches the requirements in the PR description. My code changes are complete and correct.\n\n```bash\necho MICRO_SWE_AGENT_FINAL_OUTPUT && git add -A && git diff --cached\n```"
+    },
+    {
+      "role": "user",
+      "content": "diff --git a/django/urls/resolvers.py b/django/urls/resolvers.py\nindex 9b00e24509..4189e3e746 100644\n--- a/django/urls/resolvers.py\n+++ b/django/urls/resolvers.py\n@@ -31,7 +31,16 @@ from .utils import get_callable\n \n class ResolverMatch:\n     def __init__(self, func, args, kwargs, url_name=None, app_names=None, namespaces=None, route=None, tried=None):\n-        self.func = func\n+        self.is_partial = False\n+        self.partial_args = ()\n+        self.partial_keywords = {}\n+        if isinstance(func, functools.partial):\n+            self.is_partial = True\n+            self.partial_args = func.args\n+            self.partial_keywords = func.keywords or {}\n+            self.func = func.func\n+        else:\n+            self.func = func\n         self.args = args\n         self.kwargs = kwargs\n         self.url_name = url_name\n@@ -47,10 +56,10 @@ class ResolverMatch:\n \n         if not hasattr(func, '__name__'):\n             # A class-based view\n-            self._func_path = func.__class__.__module__ + '.' + func.__class__.__name__\n+            self._func_path = self.func.__class__.__module__ + \".\" + func.__class__.__name__\n         else:\n             # A function-based view\n-            self._func_path = func.__module__ + '.' + func.__name__\n+            self._func_path = self.func.__module__ + '.' + func.__name__\n \n         view_path = url_name or self._func_path\n         self.view_name = ':'.join(self.namespaces + [view_path])\n@@ -59,8 +68,12 @@ class ResolverMatch:\n         return (self.func, self.args, self.kwargs)[index]\n \n     def __repr__(self):\n+        if self.is_partial:\n+            func_str = f\"{self.func.__module__}.{self.func.__name__} (partial, args={self.partial_args}, keywords={self.partial_keywords})\"\n+        else:\n+            func_str = self._func_path\n         return \"ResolverMatch(func=%s, args=%s, kwargs=%s, url_name=%s, app_names=%s, namespaces=%s, route=%s)\" % (\n-            self._func_path, self.args, self.kwargs, self.url_name,\n+            func_str, self.args, self.kwargs, self.url_name,\n             self.app_names, self.namespaces, self.route,\n         )\n \ndiff --git a/test_resolvermatch_partial.py b/test_resolvermatch_partial.py\nnew file mode 100644\nindex 0000000000..c6000328f3\n--- /dev/null\n+++ b/test_resolvermatch_partial.py\n@@ -0,0 +1,13 @@\n+import functools\n+from django.urls.resolvers import ResolverMatch\n+\n+def my_view(a, b):\n+    return a + b\n+\n+partial_view = functools.partial(my_view, 1, b=2)\n+\n+rm_regular = ResolverMatch(my_view, args=(3, 4), kwargs={'x': 5})\n+rm_partial = ResolverMatch(partial_view, args=(), kwargs={})\n+\n+print(\"Regular function:\", repr(rm_regular))\n+print(\"Partial function:\", repr(rm_partial))"
+    }
+  ],
+  "instance_id": "django__django-14155"
+}

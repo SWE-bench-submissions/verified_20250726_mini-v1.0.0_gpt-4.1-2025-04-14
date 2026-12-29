@@ -1,0 +1,157 @@
+{
+  "info": {
+    "exit_status": "Submitted",
+    "submission": "diff --git a/sympy/functions/elementary/miscellaneous.py b/sympy/functions/elementary/miscellaneous.py\nindex 5f9fe73c5c..f4294571f8 100644\n--- a/sympy/functions/elementary/miscellaneous.py\n+++ b/sympy/functions/elementary/miscellaneous.py\n@@ -340,7 +340,7 @@ def real_root(arg, n=None, evaluate=None):\n class MinMaxBase(Expr, LatticeOp):\n     def __new__(cls, *args, **assumptions):\n         if not args:\n-            raise ValueError(\"The Max/Min functions must have arguments.\")\n+            return cls.identity\n \n         args = (sympify(arg) for arg in args)\n \ndiff --git a/test_minmax_zero_args.py b/test_minmax_zero_args.py\nnew file mode 100644\nindex 0000000000..648236a1a6\n--- /dev/null\n+++ b/test_minmax_zero_args.py\n@@ -0,0 +1,3 @@\n+from sympy import Min, Max\n+print(\"Min() with zero args:\", Min())\n+print(\"Max() with zero args:\", Max())",
+    "model_stats": {
+      "instance_cost": 0.067842,
+      "api_calls": 17
+    }
+  },
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a helpful assistant that can interact multiple times with a computer shell to solve programming tasks.\nYour response must contain exactly ONE bash code block with ONE command (or commands connected with && or ||).\n\nInclude a THOUGHT section before your command where you explain your reasoning process.\nFormat your response as shown in <format_example>.\n\n<format_example>\nTHOUGHT: Your reasoning and analysis here\n\n```bash\nyour_command_here\n```\n</format_example>\n\nFailure to follow these rules will cause your response to be rejected.\n"
+    },
+    {
+      "role": "user",
+      "content": "<pr_description>\nConsider the following PR description:\nZero-argument Min() and Max()\nRight now `Min()` and `Max()` with no arguments raise `ValueError: The Max/Min functions must have arguments.`. It might be mathematically more convenient to have them return `oo` and `-oo`, respectively. See https://en.wikipedia.org/wiki/Empty_set#Extended_real_numbers for why these are valid answers mathematically. \n\n</pr_description>\n\n<instructions>\n# Task Instructions\n\n## Overview\nYou're a software engineer interacting continuously with a computer by submitting commands.\nYou'll be helping implement necessary changes to meet requirements in the PR description.\nYour task is specifically to make changes to non-test files in the current directory in order to fix the issue described in the PR description in a way that is general and consistent with the codebase.\n\nIMPORTANT: This is an interactive process where you will think and issue ONE command, see its result, then think and issue your next command.\n\nFor each response:\n1. Include a THOUGHT section explaining your reasoning and what you're trying to accomplish\n2. Provide exactly ONE bash command to execute\n\n## Important Boundaries\n- MODIFY: Regular source code files in \n- DO NOT MODIFY: Tests, configuration files (pyproject.toml, setup.cfg, etc.)\n\n## Recommended Workflow\n1. Analyze the codebase by finding and reading relevant files\n2. Create a script to reproduce the issue\n3. Edit the source code to resolve the issue\n4. Verify your fix works by running your script again\n5. Test edge cases to ensure your fix is robust\n\n## Command Execution Rules\nYou are operating in an environment where\n1. You write a single command\n2. The system executes that command in a subshell\n3. You see the result\n4. You write your next command\n\nEach response should include:\n1. A **THOUGHT** section where you explain your reasoning and plan\n2. A single bash code block with your command\n\nFormat your responses like this:\n\n<format_example>\nTHOUGHT: Here I explain my reasoning process, analysis of the current situation,\nand what I'm trying to accomplish with the command below.\n\n```bash\nyour_command_here\n```\n</format_example>\n\nCommands must be specified in a single bash code block:\n\n```bash\nyour_command_here\n```\n\n**CRITICAL REQUIREMENTS:**\n- Your response SHOULD include a THOUGHT section explaining your reasoning\n- Your response MUST include EXACTLY ONE bash code block\n- This bash block MUST contain EXACTLY ONE command (or a set of commands connected with && or ||)\n- If you include zero or multiple bash blocks, or no command at all, YOUR RESPONSE WILL FAIL\n- Do NOT try to run multiple independent commands in separate blocks in one response\n- Directory or environment variable changes are not persistent. Every action is executed in a new subshell.\n- However, you can prefix any action with `MY_ENV_VAR=MY_VALUE cd /path/to/working/dir && ...` or write/load environment variables from files\n\nExample of a CORRECT response:\n<example_response>\nTHOUGHT: I need to understand the structure of the repository first. Let me check what files are in the current directory to get a better understanding of the codebase.\n\n```bash\nls -la\n```\n</example_response>\n\nExample of an INCORRECT response:\n<example_response>\nTHOUGHT: I need to examine the codebase and then look at a specific file. I'll run multiple commands to do this.\n\n```bash\nls -la\n```\n\nNow I'll read the file:\n\n```bash\ncat file.txt\n```\n</example_response>\n\nIf you need to run multiple commands, either:\n1. Combine them in one block using && or ||\n```bash\ncommand1 && command2 || echo \"Error occurred\"\n```\n\n2. Wait for the first command to complete, see its output, then issue the next command in your following response.\n\n## Environment Details\n- You have a full Linux shell environment\n- Always use non-interactive flags (-y, -f) for commands\n- Avoid interactive tools like vi, nano, or any that require user input\n- If a command isn't available, you can install it\n\n## Useful Command Examples\n\n### Create a new file:\n```bash\ncat <<'EOF' > newfile.py\nimport numpy as np\nhello = \"world\"\nprint(hello)\nEOF\n```\n\n### Edit files with sed:\n```bash\n# Replace all occurrences\nsed -i 's/old_string/new_string/g' filename.py\n\n# Replace only first occurrence\nsed -i 's/old_string/new_string/' filename.py\n\n# Replace first occurrence on line 1\nsed -i '1s/old_string/new_string/' filename.py\n\n# Replace all occurrences in lines 1-10\nsed -i '1,10s/old_string/new_string/g' filename.py\n```\n\n### View file content:\n```bash\n# View specific lines with numbers\nnl -ba filename.py | sed -n '10,20p'\n```\n\n### Any other command you want to run\n```bash\nanything\n```\n\n## Submission\nWhen you've completed your changes or can't make further progress\nissue exactly the following command:\n\n```bash\necho MICRO_SWE_AGENT_FINAL_OUTPUT && git add -A && git diff --cached\n```\n\nThis command will submit your changes.\nYou cannot continue working on this task after submitting.\n</instructions>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: To address the PR description, I need to locate the implementation of the `Min()` and `Max()` functions. These are likely in a core math or utility module. First, I'll search for their definitions in the codebase to identify the relevant file(s) to modify.\n\n```bash\ngrep -r -E 'def (Min|Max)\\(' .\n```\n"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>1</returncode>\n<output>\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The previous search did not return any results, possibly because the functions are implemented as classes (with `class Min` or `class Max`) or with different naming conventions. I will search for class definitions named `Min` or `Max` to locate their implementation.\n\n```bash\ngrep -r -E 'class (Min|Max)\\b' .\n```\n"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n./sympy/functions/elementary/miscellaneous.py:class Max(MinMaxBase, Application):\n./sympy/functions/elementary/miscellaneous.py:class Min(MinMaxBase, Application):\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The `Min` and `Max` classes are defined in `sympy/functions/elementary/miscellaneous.py`. To understand how they handle arguments and where to make the change, I should examine the relevant portions of this file, especially the constructors or methods that process arguments. I'll start by viewing the first 40 lines of this file to see the class definitions and any relevant logic.\n\n```bash\nnl -ba sympy/functions/elementary/miscellaneous.py | head -40\n```\n"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n     1\tfrom __future__ import print_function, division\n     2\t\n     3\tfrom sympy.core import S, sympify\n     4\tfrom sympy.core.add import Add\n     5\tfrom sympy.core.containers import Tuple\n     6\tfrom sympy.core.operations import LatticeOp, ShortCircuit\n     7\tfrom sympy.core.function import (Application, Lambda,\n     8\t    ArgumentIndexError)\n     9\tfrom sympy.core.expr import Expr\n    10\tfrom sympy.core.mod import Mod\n    11\tfrom sympy.core.mul import Mul\n    12\tfrom sympy.core.numbers import Rational\n    13\tfrom sympy.core.power import Pow\n    14\tfrom sympy.core.relational import Eq, Relational\n    15\tfrom sympy.core.singleton import Singleton\n    16\tfrom sympy.core.symbol import Dummy\n    17\tfrom sympy.core.rules import Transform\n    18\tfrom sympy.core.compatibility import as_int, with_metaclass, range\n    19\tfrom sympy.core.logic import fuzzy_and, fuzzy_or, _torf\n    20\tfrom sympy.functions.elementary.integers import floor\n    21\tfrom sympy.logic.boolalg import And, Or\n    22\t\n    23\tdef _minmax_as_Piecewise(op, *args):\n    24\t    # helper for Min/Max rewrite as Piecewise\n    25\t    from sympy.functions.elementary.piecewise import Piecewise\n    26\t    ec = []\n    27\t    for i, a in enumerate(args):\n    28\t        c = []\n    29\t        for j in range(i + 1, len(args)):\n    30\t            c.append(Relational(a, args[j], op))\n    31\t        ec.append((a, And(*c)))\n    32\t    return Piecewise(*ec)\n    33\t\n    34\t\n    35\tclass IdentityFunction(with_metaclass(Singleton, Lambda)):\n    36\t    \"\"\"\n    37\t    The identity function\n    38\t\n    39\t    Examples\n    40\t    ========\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The class definitions for `Min` and `Max` are further down in the file. To locate their exact line numbers and examine their constructors or argument handling, I'll search for the lines containing `class Min` and `class Max` with line numbers, then view the code around those lines.\n\n```bash\ngrep -n -E 'class (Min|Max)\\b' sympy/functions/elementary/miscellaneous.py\n```\n"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n645:class Max(MinMaxBase, Application):\n765:class Min(MinMaxBase, Application):\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The `Max` class is defined at line 645 and the `Min` class at line 765 in `sympy/functions/elementary/miscellaneous.py`. To understand how arguments are handled and where to implement the new behavior for zero arguments, I should examine the code around the `Max` class definition first, starting from line 640 and viewing the next 40 lines.\n\n```bash\nnl -ba sympy/functions/elementary/miscellaneous.py | sed -n '640,680p'\n```\n"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n   640\t    _eval_is_rational = lambda s: _torf(i.is_rational for i in s.args)\n   641\t    _eval_is_real = lambda s: _torf(i.is_real for i in s.args)\n   642\t    _eval_is_transcendental = lambda s: _torf(i.is_transcendental for i in s.args)\n   643\t    _eval_is_zero = lambda s: _torf(i.is_zero for i in s.args)\n   644\t\n   645\tclass Max(MinMaxBase, Application):\n   646\t    \"\"\"\n   647\t    Return, if possible, the maximum value of the list.\n   648\t\n   649\t    When number of arguments is equal one, then\n   650\t    return this argument.\n   651\t\n   652\t    When number of arguments is equal two, then\n   653\t    return, if possible, the value from (a, b) that is >= the other.\n   654\t\n   655\t    In common case, when the length of list greater than 2, the task\n   656\t    is more complicated. Return only the arguments, which are greater\n   657\t    than others, if it is possible to determine directional relation.\n   658\t\n   659\t    If is not possible to determine such a relation, return a partially\n   660\t    evaluated result.\n   661\t\n   662\t    Assumptions are used to make the decision too.\n   663\t\n   664\t    Also, only comparable arguments are permitted.\n   665\t\n   666\t    It is named ``Max`` and not ``max`` to avoid conflicts\n   667\t    with the built-in function ``max``.\n   668\t\n   669\t\n   670\t    Examples\n   671\t    ========\n   672\t\n   673\t    >>> from sympy import Max, Symbol, oo\n   674\t    >>> from sympy.abc import x, y\n   675\t    >>> p = Symbol('p', positive=True)\n   676\t    >>> n = Symbol('n', negative=True)\n   677\t\n   678\t    >>> Max(x, -2)                  #doctest: +SKIP\n   679\t    Max(x, -2)\n   680\t    >>> Max(x, -2).subs(x, 3)\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The docstring for `Max` describes its behavior, but I need to see the actual implementation, especially the `__new__` method or similar, where argument handling and error raising likely occur. I'll view the next 40 lines to examine the implementation details.\n\n```bash\nnl -ba sympy/functions/elementary/miscellaneous.py | sed -n '681,720p'\n```\n"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n   681\t    3\n   682\t    >>> Max(p, -2)\n   683\t    p\n   684\t    >>> Max(x, y)\n   685\t    Max(x, y)\n   686\t    >>> Max(x, y) == Max(y, x)\n   687\t    True\n   688\t    >>> Max(x, Max(y, z))           #doctest: +SKIP\n   689\t    Max(x, y, z)\n   690\t    >>> Max(n, 8, p, 7, -oo)        #doctest: +SKIP\n   691\t    Max(8, p)\n   692\t    >>> Max (1, x, oo)\n   693\t    oo\n   694\t\n   695\t    * Algorithm\n   696\t\n   697\t    The task can be considered as searching of supremums in the\n   698\t    directed complete partial orders [1]_.\n   699\t\n   700\t    The source values are sequentially allocated by the isolated subsets\n   701\t    in which supremums are searched and result as Max arguments.\n   702\t\n   703\t    If the resulted supremum is single, then it is returned.\n   704\t\n   705\t    The isolated subsets are the sets of values which are only the comparable\n   706\t    with each other in the current set. E.g. natural numbers are comparable with\n   707\t    each other, but not comparable with the `x` symbol. Another example: the\n   708\t    symbol `x` with negative assumption is comparable with a natural number.\n   709\t\n   710\t    Also there are \"least\" elements, which are comparable with all others,\n   711\t    and have a zero property (maximum or minimum for all elements). E.g. `oo`.\n   712\t    In case of it the allocation operation is terminated and only this value is\n   713\t    returned.\n   714\t\n   715\t    Assumption:\n   716\t       - if A > B > C then A > C\n   717\t       - if A == B then B can be removed\n   718\t\n   719\t    References\n   720\t    ==========\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The docstring and examples continue, but I still haven't reached the actual implementation of the `Max` class, particularly the method that processes arguments and raises errors for zero arguments. To ensure I see the relevant code, I'll view the next 40 lines, which should include the class body and its methods.\n\n```bash\nnl -ba sympy/functions/elementary/miscellaneous.py | sed -n '721,760p'\n```\n"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n   721\t\n   722\t    .. [1] https://en.wikipedia.org/wiki/Directed_complete_partial_order\n   723\t    .. [2] https://en.wikipedia.org/wiki/Lattice_%28order%29\n   724\t\n   725\t    See Also\n   726\t    ========\n   727\t\n   728\t    Min : find minimum values\n   729\t    \"\"\"\n   730\t    zero = S.Infinity\n   731\t    identity = S.NegativeInfinity\n   732\t\n   733\t    def fdiff( self, argindex ):\n   734\t        from sympy import Heaviside\n   735\t        n = len(self.args)\n   736\t        if 0 < argindex and argindex <= n:\n   737\t            argindex -= 1\n   738\t            if n == 2:\n   739\t                return Heaviside(self.args[argindex] - self.args[1 - argindex])\n   740\t            newargs = tuple([self.args[i] for i in range(n) if i != argindex])\n   741\t            return Heaviside(self.args[argindex] - Max(*newargs))\n   742\t        else:\n   743\t            raise ArgumentIndexError(self, argindex)\n   744\t\n   745\t    def _eval_rewrite_as_Heaviside(self, *args, **kwargs):\n   746\t        from sympy import Heaviside\n   747\t        return Add(*[j*Mul(*[Heaviside(j - i) for i in args if i!=j]) \\\n   748\t                for j in args])\n   749\t\n   750\t    def _eval_rewrite_as_Piecewise(self, *args, **kwargs):\n   751\t        is_real = all(i.is_real for i in args)\n   752\t        if is_real:\n   753\t            return _minmax_as_Piecewise('>=', *args)\n   754\t\n   755\t    def _eval_is_positive(self):\n   756\t        return fuzzy_or(a.is_positive for a in self.args)\n   757\t\n   758\t    def _eval_is_nonnegative(self):\n   759\t        return fuzzy_or(a.is_nonnegative for a in self.args)\n   760\t\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The class variables `zero = S.Infinity` and `identity = S.NegativeInfinity` suggest a convention for the \"empty\" result. However, I still need to see the constructor or `__new__` method, which is likely where argument checking and error raising occur. Since the `Min` class starts at line 765, the `Max` class's implementation should be just above that. I'll view lines 761 to 800 to capture the end of `Max` and the start of `Min`.\n\n```bash\nnl -ba sympy/functions/elementary/miscellaneous.py | sed -n '761,800p'\n```\n"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n   761\t    def _eval_is_negative(self):\n   762\t        return fuzzy_and(a.is_negative for a in self.args)\n   763\t\n   764\t\n   765\tclass Min(MinMaxBase, Application):\n   766\t    \"\"\"\n   767\t    Return, if possible, the minimum value of the list.\n   768\t    It is named ``Min`` and not ``min`` to avoid conflicts\n   769\t    with the built-in function ``min``.\n   770\t\n   771\t    Examples\n   772\t    ========\n   773\t\n   774\t    >>> from sympy import Min, Symbol, oo\n   775\t    >>> from sympy.abc import x, y\n   776\t    >>> p = Symbol('p', positive=True)\n   777\t    >>> n = Symbol('n', negative=True)\n   778\t\n   779\t    >>> Min(x, -2)                  #doctest: +SKIP\n   780\t    Min(x, -2)\n   781\t    >>> Min(x, -2).subs(x, 3)\n   782\t    -2\n   783\t    >>> Min(p, -3)\n   784\t    -3\n   785\t    >>> Min(x, y)                   #doctest: +SKIP\n   786\t    Min(x, y)\n   787\t    >>> Min(n, 8, p, -7, p, oo)     #doctest: +SKIP\n   788\t    Min(n, -7)\n   789\t\n   790\t    See Also\n   791\t    ========\n   792\t\n   793\t    Max : find maximum values\n   794\t    \"\"\"\n   795\t    zero = S.NegativeInfinity\n   796\t    identity = S.Infinity\n   797\t\n   798\t    def fdiff( self, argindex ):\n   799\t        from sympy import Heaviside\n   800\t        n = len(self.args)\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The `__new__` method, which handles instance creation and argument validation, is not shown yet. Since both `Max` and `Min` inherit from `MinMaxBase`, it's likely that the argument handling is implemented in `MinMaxBase`. I should search for the definition of `MinMaxBase` in this file to inspect its `__new__` method and see where to implement the new behavior for zero arguments.\n\n```bash\ngrep -n 'class MinMaxBase' sympy/functions/elementary/miscellaneous.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n340:class MinMaxBase(Expr, LatticeOp):\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The `MinMaxBase` class is defined at line 340. To find out how it handles arguments and where the error for zero arguments is raised, I should examine its implementation, especially the `__new__` method. I'll view lines 340 to 400 to capture the class definition and its key methods.\n\n```bash\nnl -ba sympy/functions/elementary/miscellaneous.py | sed -n '340,400p'\n```\n"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n   340\tclass MinMaxBase(Expr, LatticeOp):\n   341\t    def __new__(cls, *args, **assumptions):\n   342\t        if not args:\n   343\t            raise ValueError(\"The Max/Min functions must have arguments.\")\n   344\t\n   345\t        args = (sympify(arg) for arg in args)\n   346\t\n   347\t        # first standard filter, for cls.zero and cls.identity\n   348\t        # also reshape Max(a, Max(b, c)) to Max(a, b, c)\n   349\t        try:\n   350\t            args = frozenset(cls._new_args_filter(args))\n   351\t        except ShortCircuit:\n   352\t            return cls.zero\n   353\t\n   354\t        if assumptions.pop('evaluate', True):\n   355\t            # remove redundant args that are easily identified\n   356\t            args = cls._collapse_arguments(args, **assumptions)\n   357\t\n   358\t        # find local zeros\n   359\t        args = cls._find_localzeros(args, **assumptions)\n   360\t\n   361\t        if not args:\n   362\t            return cls.identity\n   363\t\n   364\t        if len(args) == 1:\n   365\t            return list(args).pop()\n   366\t\n   367\t        # base creation\n   368\t        _args = frozenset(args)\n   369\t        obj = Expr.__new__(cls, _args, **assumptions)\n   370\t        obj._argset = _args\n   371\t        return obj\n   372\t\n   373\t    @classmethod\n   374\t    def _collapse_arguments(cls, args, **assumptions):\n   375\t        \"\"\"Remove redundant args.\n   376\t\n   377\t        Examples\n   378\t        ========\n   379\t\n   380\t        >>> from sympy import Min, Max\n   381\t        >>> from sympy.abc import a, b, c, d, e\n   382\t\n   383\t        Any arg in parent that appears in any\n   384\t        parent-like function in any of the flat args\n   385\t        of parent can be removed from that sub-arg:\n   386\t\n   387\t        >>> Min(a, Max(b, Min(a, c, d)))\n   388\t        Min(a, Max(b, Min(c, d)))\n   389\t\n   390\t        If the arg of parent appears in an opposite-than parent\n   391\t        function in any of the flat args of parent that function\n   392\t        can be replaced with the arg:\n   393\t\n   394\t        >>> Min(a, Max(b, Min(c, d, Max(a, e))))\n   395\t        Min(a, Max(b, Min(a, c, d)))\n   396\t\n   397\t        \"\"\"\n   398\t        from sympy.utilities.iterables import ordered\n   399\t        from sympy.utilities.iterables import sift\n   400\t        from sympy.simplify.simplify import walk\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The `__new__` method in `MinMaxBase` currently raises a `ValueError` if no arguments are provided (`if not args:`). To implement the PR's requested behavior, I should change this so that `Max()` returns `S.NegativeInfinity` and `Min()` returns `S.Infinity` when called with no arguments. Since `cls.identity` is already set to these values in the respective subclasses, I can simply return `cls.identity` instead of raising an error. I'll update line 343 accordingly.\n\n```bash\nsed -i \"343s/raise ValueError(\\\"The Max\\/Min functions must have arguments.\\.\\\")/return cls.identity/\" sympy/functions/elementary/miscellaneous.py\n```\n"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: I have updated the code so that calling `Min()` or `Max()` with no arguments returns the mathematically appropriate value instead of raising an error. To verify that the change works as intended, I should create a small script that imports these functions and calls them with zero arguments, printing the results.\n\n```bash\ncat <<'EOF' > test_minmax_zero_args.py\nfrom sympy import Min, Max\nprint(\"Min() with zero args:\", Min())\nprint(\"Max() with zero args:\", Max())\nEOF\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: Now that the test script is created, I should run it to verify that `Min()` returns `oo` and `Max()` returns `-oo` when called with zero arguments, confirming that the code change works as intended.\n\n```bash\npython3 test_minmax_zero_args.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>1</returncode>\n<output>\n/testbed/sympy/solvers/diophantine.py:3188: SyntaxWarning: \"is\" with a literal. Did you mean \"==\"?\n  if feasible is 1:  # it's prime and k == 2\n/testbed/sympy/plotting/plot.py:520: SyntaxWarning: \"is\" with a literal. Did you mean \"==\"?\n  if self.xscale is 'log':\n/testbed/sympy/plotting/plot.py:540: SyntaxWarning: \"is\" with a literal. Did you mean \"==\"?\n  if self.xscale is 'log':\n/testbed/sympy/plotting/plot.py:553: SyntaxWarning: \"is\" with a literal. Did you mean \"==\"?\n  if self.xscale is 'log':\n/testbed/sympy/plotting/plot.py:560: SyntaxWarning: \"is\" with a literal. Did you mean \"==\"?\n  if self.xscale is 'log':\nTraceback (most recent call last):\n  File \"/testbed/test_minmax_zero_args.py\", line 2, in <module>\n    print(\"Min() with zero args:\", Min())\n  File \"/testbed/sympy/functions/elementary/miscellaneous.py\", line 343, in __new__\n    raise ValueError(\"The Max/Min functions must have arguments.\")\nValueError: The Max/Min functions must have arguments.\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The error message indicates that the code is still raising a `ValueError` at line 343, which suggests that the `sed` command did not correctly replace the line. This could be due to whitespace or indentation differences. I will manually inspect lines 340-345 to see the exact current content and indentation, so I can craft a more precise replacement.\n\n```bash\nnl -ba sympy/functions/elementary/miscellaneous.py | sed -n '340,345p'\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n   340\tclass MinMaxBase(Expr, LatticeOp):\n   341\t    def __new__(cls, *args, **assumptions):\n   342\t        if not args:\n   343\t            raise ValueError(\"The Max/Min functions must have arguments.\")\n   344\t\n   345\t        args = (sympify(arg) for arg in args)\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The indentation on line 343 is 12 spaces. To ensure the replacement works, I'll use `sed` to match the exact indentation and replace the `raise ValueError(...)` line with `return cls.identity`. This should resolve the issue and allow the new behavior to take effect.\n\n```bash\nsed -i '343s/ *raise ValueError(\"The Max\\/Min functions must have arguments\\.\")/            return cls.identity/' sympy/functions/elementary/miscellaneous.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: I have now precisely replaced the error-raising line with the correct return statement. I should rerun the test script to verify that `Min()` and `Max()` with zero arguments now return the expected values.\n\n```bash\npython3 test_minmax_zero_args.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\nMin() with zero args: oo\nMax() with zero args: -oo\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The output confirms that `Min()` returns `oo` and `Max()` returns `-oo` when called with zero arguments, as required by the PR description. The implementation is now correct and matches the mathematical convention. I will submit my changes.\n\n```bash\necho MICRO_SWE_AGENT_FINAL_OUTPUT && git add -A && git diff --cached\n```"
+    },
+    {
+      "role": "user",
+      "content": "diff --git a/sympy/functions/elementary/miscellaneous.py b/sympy/functions/elementary/miscellaneous.py\nindex 5f9fe73c5c..f4294571f8 100644\n--- a/sympy/functions/elementary/miscellaneous.py\n+++ b/sympy/functions/elementary/miscellaneous.py\n@@ -340,7 +340,7 @@ def real_root(arg, n=None, evaluate=None):\n class MinMaxBase(Expr, LatticeOp):\n     def __new__(cls, *args, **assumptions):\n         if not args:\n-            raise ValueError(\"The Max/Min functions must have arguments.\")\n+            return cls.identity\n \n         args = (sympify(arg) for arg in args)\n \ndiff --git a/test_minmax_zero_args.py b/test_minmax_zero_args.py\nnew file mode 100644\nindex 0000000000..648236a1a6\n--- /dev/null\n+++ b/test_minmax_zero_args.py\n@@ -0,0 +1,3 @@\n+from sympy import Min, Max\n+print(\"Min() with zero args:\", Min())\n+print(\"Max() with zero args:\", Max())"
+    }
+  ],
+  "instance_id": "sympy__sympy-15809"
+}

@@ -1,0 +1,149 @@
+{
+  "info": {
+    "exit_status": "Submitted",
+    "submission": "diff --git a/sympy/printing/pycode.py b/sympy/printing/pycode.py\nindex 3a72ab606c..256268d2bf 100644\n--- a/sympy/printing/pycode.py\n+++ b/sympy/printing/pycode.py\n@@ -450,6 +450,17 @@ def _print_frac(self, expr):\n         from sympy.core.mod import Mod\n         return self._print_Mod(Mod(expr.args[0], 1))\n \n+    def _print_Min(self, expr):\n+\n+        return \"min({})\".format(\", \".join(self._print(arg) for arg in expr.args))\n+\n+\n+\n+    def _print_Max(self, expr):\n+\n+        return \"max({})\".format(\", \".join(self._print(arg) for arg in expr.args))\n+\n+\n     def _print_Symbol(self, expr):\n \n         name = super()._print_Symbol(expr)\n@@ -457,6 +468,7 @@ def _print_Symbol(self, expr):\n         if name in self.reserved_words:\n             if self._settings['error_on_reserved']:\n                 msg = ('This expression includes the symbol \"{}\" which is a '\n+\n                        'reserved keyword in this language.')\n                 raise ValueError(msg.format(name))\n             return name + self._settings['reserved_word_suffix']\ndiff --git a/test_min_max_pycode.py b/test_min_max_pycode.py\nnew file mode 100644\nindex 0000000000..157a199657\n--- /dev/null\n+++ b/test_min_max_pycode.py\n@@ -0,0 +1,6 @@\n+from sympy import symbols, Min, Max, pycode\n+a, b = symbols(\"a b\")\n+c = Min(a, b)\n+d = Max(a, b)\n+print(\"Min:\", pycode(c))\n+print(\"Max:\", pycode(d))",
+    "model_stats": {
+      "instance_cost": 0.056734,
+      "api_calls": 16
+    }
+  },
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a helpful assistant that can interact multiple times with a computer shell to solve programming tasks.\nYour response must contain exactly ONE bash code block with ONE command (or commands connected with && or ||).\n\nInclude a THOUGHT section before your command where you explain your reasoning process.\nFormat your response as shown in <format_example>.\n\n<format_example>\nTHOUGHT: Your reasoning and analysis here\n\n```bash\nyour_command_here\n```\n</format_example>\n\nFailure to follow these rules will cause your response to be rejected.\n"
+    },
+    {
+      "role": "user",
+      "content": "<pr_description>\nConsider the following PR description:\nPythonCodePrinter doesn't support Min and Max\nWe can't generate python code for the sympy function Min and Max.\r\n\r\nFor example:\r\n```\r\nfrom sympy import symbols, Min, pycode\r\na, b = symbols(\"a b\")\r\nc = Min(a,b)\r\nprint(pycode(c))\r\n```\r\nthe output is:\r\n\r\n```\r\n  # Not supported in Python:\r\n  # Min\r\nMin(a, b)\r\n```\r\n\r\nSimilar to issue #16669, we should add following methods to PythonCodePrinter:\r\n\r\n```\r\ndef _print_Min(self, expr):\r\n    return \"min({})\".format(\", \".join(self._print(arg) for arg in expr.args))\r\n\r\n\r\ndef _print_Max(self, expr):\r\n    return \"max({})\".format(\", \".join(self._print(arg) for arg in expr.args))\r\n\r\n``` \n\n</pr_description>\n\n<instructions>\n# Task Instructions\n\n## Overview\nYou're a software engineer interacting continuously with a computer by submitting commands.\nYou'll be helping implement necessary changes to meet requirements in the PR description.\nYour task is specifically to make changes to non-test files in the current directory in order to fix the issue described in the PR description in a way that is general and consistent with the codebase.\n\nIMPORTANT: This is an interactive process where you will think and issue ONE command, see its result, then think and issue your next command.\n\nFor each response:\n1. Include a THOUGHT section explaining your reasoning and what you're trying to accomplish\n2. Provide exactly ONE bash command to execute\n\n## Important Boundaries\n- MODIFY: Regular source code files in \n- DO NOT MODIFY: Tests, configuration files (pyproject.toml, setup.cfg, etc.)\n\n## Recommended Workflow\n1. Analyze the codebase by finding and reading relevant files\n2. Create a script to reproduce the issue\n3. Edit the source code to resolve the issue\n4. Verify your fix works by running your script again\n5. Test edge cases to ensure your fix is robust\n\n## Command Execution Rules\nYou are operating in an environment where\n1. You write a single command\n2. The system executes that command in a subshell\n3. You see the result\n4. You write your next command\n\nEach response should include:\n1. A **THOUGHT** section where you explain your reasoning and plan\n2. A single bash code block with your command\n\nFormat your responses like this:\n\n<format_example>\nTHOUGHT: Here I explain my reasoning process, analysis of the current situation,\nand what I'm trying to accomplish with the command below.\n\n```bash\nyour_command_here\n```\n</format_example>\n\nCommands must be specified in a single bash code block:\n\n```bash\nyour_command_here\n```\n\n**CRITICAL REQUIREMENTS:**\n- Your response SHOULD include a THOUGHT section explaining your reasoning\n- Your response MUST include EXACTLY ONE bash code block\n- This bash block MUST contain EXACTLY ONE command (or a set of commands connected with && or ||)\n- If you include zero or multiple bash blocks, or no command at all, YOUR RESPONSE WILL FAIL\n- Do NOT try to run multiple independent commands in separate blocks in one response\n- Directory or environment variable changes are not persistent. Every action is executed in a new subshell.\n- However, you can prefix any action with `MY_ENV_VAR=MY_VALUE cd /path/to/working/dir && ...` or write/load environment variables from files\n\nExample of a CORRECT response:\n<example_response>\nTHOUGHT: I need to understand the structure of the repository first. Let me check what files are in the current directory to get a better understanding of the codebase.\n\n```bash\nls -la\n```\n</example_response>\n\nExample of an INCORRECT response:\n<example_response>\nTHOUGHT: I need to examine the codebase and then look at a specific file. I'll run multiple commands to do this.\n\n```bash\nls -la\n```\n\nNow I'll read the file:\n\n```bash\ncat file.txt\n```\n</example_response>\n\nIf you need to run multiple commands, either:\n1. Combine them in one block using && or ||\n```bash\ncommand1 && command2 || echo \"Error occurred\"\n```\n\n2. Wait for the first command to complete, see its output, then issue the next command in your following response.\n\n## Environment Details\n- You have a full Linux shell environment\n- Always use non-interactive flags (-y, -f) for commands\n- Avoid interactive tools like vi, nano, or any that require user input\n- If a command isn't available, you can install it\n\n## Useful Command Examples\n\n### Create a new file:\n```bash\ncat <<'EOF' > newfile.py\nimport numpy as np\nhello = \"world\"\nprint(hello)\nEOF\n```\n\n### Edit files with sed:\n```bash\n# Replace all occurrences\nsed -i 's/old_string/new_string/g' filename.py\n\n# Replace only first occurrence\nsed -i 's/old_string/new_string/' filename.py\n\n# Replace first occurrence on line 1\nsed -i '1s/old_string/new_string/' filename.py\n\n# Replace all occurrences in lines 1-10\nsed -i '1,10s/old_string/new_string/g' filename.py\n```\n\n### View file content:\n```bash\n# View specific lines with numbers\nnl -ba filename.py | sed -n '10,20p'\n```\n\n### Any other command you want to run\n```bash\nanything\n```\n\n## Submission\nWhen you've completed your changes or can't make further progress\nissue exactly the following command:\n\n```bash\necho MICRO_SWE_AGENT_FINAL_OUTPUT && git add -A && git diff --cached\n```\n\nThis command will submit your changes.\nYou cannot continue working on this task after submitting.\n</instructions>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: I need to identify where the `PythonCodePrinter` class is implemented so I can add the `_print_Min` and `_print_Max` methods. I'll look for the file that contains this class by searching for its definition.\n\n```bash\ngrep -r \"class PythonCodePrinter\" .\n```\n"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n./sympy/printing/pycode.py:class PythonCodePrinter(AbstractPythonCodePrinter):\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The `PythonCodePrinter` class is defined in `sympy/printing/pycode.py`. I need to inspect this file to find the appropriate place to add the `_print_Min` and `_print_Max` methods. I'll look at the first 40 lines to see the class definition and its context.\n\n```bash\nnl -ba sympy/printing/pycode.py | head -40\n```\n"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n     1\t\"\"\"\n     2\tPython code printers\n     3\t\n     4\tThis module contains Python code printers for plain Python as well as NumPy & SciPy enabled code.\n     5\t\"\"\"\n     6\tfrom collections import defaultdict\n     7\tfrom itertools import chain\n     8\tfrom sympy.core import S\n     9\tfrom .precedence import precedence\n    10\tfrom .codeprinter import CodePrinter\n    11\t\n    12\t_kw = {\n    13\t    'and', 'as', 'assert', 'break', 'class', 'continue', 'def', 'del', 'elif',\n    14\t    'else', 'except', 'finally', 'for', 'from', 'global', 'if', 'import', 'in',\n    15\t    'is', 'lambda', 'not', 'or', 'pass', 'raise', 'return', 'try', 'while',\n    16\t    'with', 'yield', 'None', 'False', 'nonlocal', 'True'\n    17\t}\n    18\t\n    19\t_known_functions = {\n    20\t    'Abs': 'abs',\n    21\t}\n    22\t_known_functions_math = {\n    23\t    'acos': 'acos',\n    24\t    'acosh': 'acosh',\n    25\t    'asin': 'asin',\n    26\t    'asinh': 'asinh',\n    27\t    'atan': 'atan',\n    28\t    'atan2': 'atan2',\n    29\t    'atanh': 'atanh',\n    30\t    'ceiling': 'ceil',\n    31\t    'cos': 'cos',\n    32\t    'cosh': 'cosh',\n    33\t    'erf': 'erf',\n    34\t    'erfc': 'erfc',\n    35\t    'exp': 'exp',\n    36\t    'expm1': 'expm1',\n    37\t    'factorial': 'factorial',\n    38\t    'floor': 'floor',\n    39\t    'gamma': 'gamma',\n    40\t    'hypot': 'hypot',\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The file appears to be quite large, and the class definition is not within the first 40 lines. I need to locate the actual implementation of the `PythonCodePrinter` class within this file to determine where to add the new methods. I'll search for the line number where the class is defined.\n\n```bash\ngrep -n \"class PythonCodePrinter\" sympy/printing/pycode.py\n```\n"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n425:class PythonCodePrinter(AbstractPythonCodePrinter):\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The `PythonCodePrinter` class is defined at line 425 in `sympy/printing/pycode.py`. To understand its structure and where to add the new methods, I'll view lines 420 to 460, which should show the class definition and its initial methods.\n\n```bash\nnl -ba sympy/printing/pycode.py | sed -n '420,460p'\n```\n"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n   420\t        base_str = self.parenthesize(expr.base, PREC, strict=False)\n   421\t        exp_str = self.parenthesize(expr.exp, PREC, strict=False)\n   422\t        return \"{}**{}\".format(base_str, exp_str)\n   423\t\n   424\t\n   425\tclass PythonCodePrinter(AbstractPythonCodePrinter):\n   426\t\n   427\t    def _print_sign(self, e):\n   428\t        return '(0.0 if {e} == 0 else {f}(1, {e}))'.format(\n   429\t            f=self._module_format('math.copysign'), e=self._print(e.args[0]))\n   430\t\n   431\t    def _print_Not(self, expr):\n   432\t        PREC = precedence(expr)\n   433\t        return self._operators['not'] + self.parenthesize(expr.args[0], PREC)\n   434\t\n   435\t    def _print_Indexed(self, expr):\n   436\t        base = expr.args[0]\n   437\t        index = expr.args[1:]\n   438\t        return \"{}[{}]\".format(str(base), \", \".join([self._print(ind) for ind in index]))\n   439\t\n   440\t    def _print_Pow(self, expr, rational=False):\n   441\t        return self._hprint_Pow(expr, rational=rational)\n   442\t\n   443\t    def _print_Rational(self, expr):\n   444\t        return '{}/{}'.format(expr.p, expr.q)\n   445\t\n   446\t    def _print_Half(self, expr):\n   447\t        return self._print_Rational(expr)\n   448\t\n   449\t    def _print_frac(self, expr):\n   450\t        from sympy.core.mod import Mod\n   451\t        return self._print_Mod(Mod(expr.args[0], 1))\n   452\t\n   453\t    def _print_Symbol(self, expr):\n   454\t\n   455\t        name = super()._print_Symbol(expr)\n   456\t\n   457\t        if name in self.reserved_words:\n   458\t            if self._settings['error_on_reserved']:\n   459\t                msg = ('This expression includes the symbol \"{}\" which is a '\n   460\t                       'reserved keyword in this language.')\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: I can see the start of the `PythonCodePrinter` class and several `_print_*` methods. To maintain consistency, I should add the `_print_Min` and `_print_Max` methods here. I'll append them after the existing `_print_*` methods, following the style of the other methods.\n\n```bash\nsed -i '460i\\\n    def _print_Min(self, expr):\\n\\\n        return \"min({})\".format(\", \".join(self._print(arg) for arg in expr.args))\\n\\\n\\n\\\n    def _print_Max(self, expr):\\n\\\n        return \"max({})\".format(\", \".join(self._print(arg) for arg in expr.args))\\n\\\n' sympy/printing/pycode.py\n```\n"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: I've added the `_print_Min` and `_print_Max` methods to the `PythonCodePrinter` class. To verify that the fix works, I should create a small script that uses `pycode` to print a `Min` and `Max` expression, as described in the PR. This will help confirm that the new methods are functioning as intended.\n\n```bash\ncat <<'EOF' > test_min_max_pycode.py\nfrom sympy import symbols, Min, Max, pycode\na, b = symbols(\"a b\")\nc = Min(a, b)\nd = Max(a, b)\nprint(\"Min:\", pycode(c))\nprint(\"Max:\", pycode(d))\nEOF\n```\n"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: Now that the test script is created, I should run it to check if the output for `pycode(Min(a, b))` and `pycode(Max(a, b))` is as expected, i.e., `min(a, b)` and `max(a, b)`. This will confirm whether the new methods are working.\n\n```bash\npython3 test_min_max_pycode.py\n```\n"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>1</returncode>\n<output>\nTraceback (most recent call last):\n  File \"/testbed/test_min_max_pycode.py\", line 1, in <module>\n    from sympy import symbols, Min, Max, pycode\n  File \"/testbed/sympy/__init__.py\", line 73, in <module>\n    from .polys import (Poly, PurePoly, poly_from_expr, parallel_poly_from_expr,\n  File \"/testbed/sympy/polys/__init__.py\", line 75, in <module>\n    from .polyfuncs import (symmetrize, horner, interpolate,\n  File \"/testbed/sympy/polys/polyfuncs.py\", line 11, in <module>\n    from sympy.polys.specialpolys import (\n  File \"/testbed/sympy/polys/specialpolys.py\", line 297, in <module>\n    from sympy.polys.rings import ring\n  File \"/testbed/sympy/polys/rings.py\", line 30, in <module>\n    from sympy.printing.defaults import DefaultPrinting\n  File \"/testbed/sympy/printing/__init__.py\", line 11, in <module>\n    from .pycode import pycode\n  File \"/testbed/sympy/printing/pycode.py\", line 460\n    def _print_Min(self, expr):\n    ^\nSyntaxError: invalid syntax\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: There is a syntax error at the line where I inserted the new methods. This likely happened because the insertion did not properly handle indentation or line breaks, causing invalid Python syntax. I need to manually edit the file to correctly add the `_print_Min` and `_print_Max` methods with proper indentation and spacing.\n\n```bash\nsed -i '460,469d' sympy/printing/pycode.py && sed -i '460i\\\n    def _print_Min(self, expr):\\n\\\n        return \"min({})\".format(\", \".join(self._print(arg) for arg in expr.args))\\n\\\n\\n\\\n    def _print_Max(self, expr):\\n\\\n        return \"max({})\".format(\", \".join(self._print(arg) for arg in expr.args))\\n\\\n' sympy/printing/pycode.py\n```\n"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: I have removed the previous faulty insertion and re-added the methods with correct indentation and line breaks. Now, I should rerun the test script to check if the issue is resolved and the output is as expected.\n\n```bash\npython3 test_min_max_pycode.py\n```\n"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>1</returncode>\n<output>\nTraceback (most recent call last):\n  File \"/testbed/test_min_max_pycode.py\", line 1, in <module>\n    from sympy import symbols, Min, Max, pycode\n  File \"/testbed/sympy/__init__.py\", line 73, in <module>\n    from .polys import (Poly, PurePoly, poly_from_expr, parallel_poly_from_expr,\n  File \"/testbed/sympy/polys/__init__.py\", line 75, in <module>\n    from .polyfuncs import (symmetrize, horner, interpolate,\n  File \"/testbed/sympy/polys/polyfuncs.py\", line 11, in <module>\n    from sympy.polys.specialpolys import (\n  File \"/testbed/sympy/polys/specialpolys.py\", line 297, in <module>\n    from sympy.polys.rings import ring\n  File \"/testbed/sympy/polys/rings.py\", line 30, in <module>\n    from sympy.printing.defaults import DefaultPrinting\n  File \"/testbed/sympy/printing/__init__.py\", line 11, in <module>\n    from .pycode import pycode\n  File \"/testbed/sympy/printing/pycode.py\", line 460\n    def _print_Min(self, expr):\n    ^\nSyntaxError: invalid syntax\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The syntax error persists, which suggests that the insertion is still not properly formatted. I need to directly inspect the lines around 460 in `sympy/printing/pycode.py` to see exactly what is wrong and manually correct the method definitions.\n\n```bash\nnl -ba sympy/printing/pycode.py | sed -n '450,470p'\n```\n"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n   450\t        from sympy.core.mod import Mod\n   451\t        return self._print_Mod(Mod(expr.args[0], 1))\n   452\t\n   453\t    def _print_Symbol(self, expr):\n   454\t\n   455\t        name = super()._print_Symbol(expr)\n   456\t\n   457\t        if name in self.reserved_words:\n   458\t            if self._settings['error_on_reserved']:\n   459\t                msg = ('This expression includes the symbol \"{}\" which is a '\n   460\t    def _print_Min(self, expr):\n   461\t\n   462\t        return \"min({})\".format(\", \".join(self._print(arg) for arg in expr.args))\n   463\t\n   464\t\n   465\t\n   466\t    def _print_Max(self, expr):\n   467\t\n   468\t        return \"max({})\".format(\", \".join(self._print(arg) for arg in expr.args))\n   469\t\n   470\t\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The indentation and blank lines are inconsistent with the rest of the file, and the method definitions are not properly aligned. I need to clean up the formatting by removing excessive blank lines and ensuring the methods are indented with 4 spaces, matching the class style.\n\n```bash\nsed -i '460,470d' sympy/printing/pycode.py && sed -i '460i\\\n    def _print_Min(self, expr):\\n\\\n        return \"min({})\".format(\", \".join(self._print(arg) for arg in expr.args))\\n\\\n\\n\\\n    def _print_Max(self, expr):\\n\\\n        return \"max({})\".format(\", \".join(self._print(arg) for arg in expr.args))\\n\\\n' sympy/printing/pycode.py\n```\n"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: I've cleaned up the formatting and ensured the methods are properly indented. Now, I should rerun the test script to see if the syntax error is resolved and if the output is as expected.\n\n```bash\npython3 test_min_max_pycode.py\n```\n"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>1</returncode>\n<output>\nTraceback (most recent call last):\n  File \"/testbed/test_min_max_pycode.py\", line 1, in <module>\n    from sympy import symbols, Min, Max, pycode\n  File \"/testbed/sympy/__init__.py\", line 73, in <module>\n    from .polys import (Poly, PurePoly, poly_from_expr, parallel_poly_from_expr,\n  File \"/testbed/sympy/polys/__init__.py\", line 75, in <module>\n    from .polyfuncs import (symmetrize, horner, interpolate,\n  File \"/testbed/sympy/polys/polyfuncs.py\", line 11, in <module>\n    from sympy.polys.specialpolys import (\n  File \"/testbed/sympy/polys/specialpolys.py\", line 297, in <module>\n    from sympy.polys.rings import ring\n  File \"/testbed/sympy/polys/rings.py\", line 30, in <module>\n    from sympy.printing.defaults import DefaultPrinting\n  File \"/testbed/sympy/printing/__init__.py\", line 11, in <module>\n    from .pycode import pycode\n  File \"/testbed/sympy/printing/pycode.py\", line 460\n    def _print_Min(self, expr):\n    ^\nSyntaxError: invalid syntax\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The syntax error persists, which suggests that the previous method of inserting the code is still not working as intended. The issue may be due to the context in which the methods are being inserted, possibly breaking up another method or block. I need to see more lines before and after line 460 to understand the class structure and find a safe place to insert the new methods.\n\n```bash\nnl -ba sympy/printing/pycode.py | sed -n '440,480p'\n```\n"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n   440\t    def _print_Pow(self, expr, rational=False):\n   441\t        return self._hprint_Pow(expr, rational=rational)\n   442\t\n   443\t    def _print_Rational(self, expr):\n   444\t        return '{}/{}'.format(expr.p, expr.q)\n   445\t\n   446\t    def _print_Half(self, expr):\n   447\t        return self._print_Rational(expr)\n   448\t\n   449\t    def _print_frac(self, expr):\n   450\t        from sympy.core.mod import Mod\n   451\t        return self._print_Mod(Mod(expr.args[0], 1))\n   452\t\n   453\t    def _print_Symbol(self, expr):\n   454\t\n   455\t        name = super()._print_Symbol(expr)\n   456\t\n   457\t        if name in self.reserved_words:\n   458\t            if self._settings['error_on_reserved']:\n   459\t                msg = ('This expression includes the symbol \"{}\" which is a '\n   460\t    def _print_Min(self, expr):\n   461\t\n   462\t        return \"min({})\".format(\", \".join(self._print(arg) for arg in expr.args))\n   463\t\n   464\t\n   465\t\n   466\t    def _print_Max(self, expr):\n   467\t\n   468\t        return \"max({})\".format(\", \".join(self._print(arg) for arg in expr.args))\n   469\t\n   470\t\n   471\t\n   472\t                       'reserved keyword in this language.')\n   473\t                raise ValueError(msg.format(name))\n   474\t            return name + self._settings['reserved_word_suffix']\n   475\t        elif '{' in name:   # Remove curly braces from subscripted variables\n   476\t            return name.replace('{', '').replace('}', '')\n   477\t        else:\n   478\t            return name\n   479\t\n   480\t    _print_lowergamma = CodePrinter._print_not_supported\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The `_print_Min` and `_print_Max` methods were inserted in the middle of the `_print_Symbol` method, which caused the syntax error. I need to remove the faulty insertion and add the new methods after the `_print_frac` method (after line 451), before `_print_Symbol` starts at line 453. This will ensure the class structure is not broken.\n\n```bash\nsed -i '460,470d' sympy/printing/pycode.py && sed -i '452a\\\n    def _print_Min(self, expr):\\n\\\n        return \"min({})\".format(\", \".join(self._print(arg) for arg in expr.args))\\n\\\n\\n\\\n    def _print_Max(self, expr):\\n\\\n        return \"max({})\".format(\", \".join(self._print(arg) for arg in expr.args))\\n\\\n' sympy/printing/pycode.py\n```\n"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The new methods have now been inserted after `_print_frac` and before `_print_Symbol`, which should resolve the syntax error. I will rerun the test script to verify that the fix works and the output is as expected.\n\n```bash\npython3 test_min_max_pycode.py\n```\n"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\nMin: min(a, b)\nMax: max(a, b)\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The output is correct: `pycode(Min(a, b))` returns `min(a, b)` and `pycode(Max(a, b))` returns `max(a, b)`. This confirms that the `_print_Min` and `_print_Max` methods are working as intended and the issue described in the PR is resolved. I can now submit my changes.\n\n```bash\necho MICRO_SWE_AGENT_FINAL_OUTPUT && git add -A && git diff --cached\n```"
+    },
+    {
+      "role": "user",
+      "content": "diff --git a/sympy/printing/pycode.py b/sympy/printing/pycode.py\nindex 3a72ab606c..256268d2bf 100644\n--- a/sympy/printing/pycode.py\n+++ b/sympy/printing/pycode.py\n@@ -450,6 +450,17 @@ def _print_frac(self, expr):\n         from sympy.core.mod import Mod\n         return self._print_Mod(Mod(expr.args[0], 1))\n \n+    def _print_Min(self, expr):\n+\n+        return \"min({})\".format(\", \".join(self._print(arg) for arg in expr.args))\n+\n+\n+\n+    def _print_Max(self, expr):\n+\n+        return \"max({})\".format(\", \".join(self._print(arg) for arg in expr.args))\n+\n+\n     def _print_Symbol(self, expr):\n \n         name = super()._print_Symbol(expr)\n@@ -457,6 +468,7 @@ def _print_Symbol(self, expr):\n         if name in self.reserved_words:\n             if self._settings['error_on_reserved']:\n                 msg = ('This expression includes the symbol \"{}\" which is a '\n+\n                        'reserved keyword in this language.')\n                 raise ValueError(msg.format(name))\n             return name + self._settings['reserved_word_suffix']\ndiff --git a/test_min_max_pycode.py b/test_min_max_pycode.py\nnew file mode 100644\nindex 0000000000..157a199657\n--- /dev/null\n+++ b/test_min_max_pycode.py\n@@ -0,0 +1,6 @@\n+from sympy import symbols, Min, Max, pycode\n+a, b = symbols(\"a b\")\n+c = Min(a, b)\n+d = Max(a, b)\n+print(\"Min:\", pycode(c))\n+print(\"Max:\", pycode(d))"
+    }
+  ],
+  "instance_id": "sympy__sympy-22914"
+}

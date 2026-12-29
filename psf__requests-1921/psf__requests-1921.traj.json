@@ -1,0 +1,117 @@
+{
+  "info": {
+    "exit_status": "Submitted",
+    "submission": "diff --git a/requests/sessions.py b/requests/sessions.py\nindex a023e4ec..ffacccb1 100644\n--- a/requests/sessions.py\n+++ b/requests/sessions.py\n@@ -288,7 +288,7 @@ class Session(SessionRedirectMixin):\n             url=request.url,\n             files=request.files,\n             data=request.data,\n-            headers=merge_setting(request.headers, self.headers, dict_class=CaseInsensitiveDict),\n+            headers=merge_setting(request.headers, {k: v for k, v in self.headers.items() if v is not None}, dict_class=CaseInsensitiveDict),\n             params=merge_setting(request.params, self.params),\n             auth=merge_setting(auth, self.auth),\n             cookies=merged_cookies,\ndiff --git a/test_session_header_none.py b/test_session_header_none.py\nnew file mode 100644\nindex 00000000..3da78e57\n--- /dev/null\n+++ b/test_session_header_none.py\n@@ -0,0 +1,9 @@\n+import requests\n+\n+session = requests.Session()\n+session.headers['Accept-Encoding'] = None\n+\n+req = requests.Request('GET', 'http://example.com')\n+prepped = session.prepare_request(req)\n+print('Accept-Encoding' in prepped.headers)\n+print(prepped.headers)",
+    "model_stats": {
+      "instance_cost": 0.045408,
+      "api_calls": 12
+    }
+  },
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a helpful assistant that can interact multiple times with a computer shell to solve programming tasks.\nYour response must contain exactly ONE bash code block with ONE command (or commands connected with && or ||).\n\nInclude a THOUGHT section before your command where you explain your reasoning process.\nFormat your response as shown in <format_example>.\n\n<format_example>\nTHOUGHT: Your reasoning and analysis here\n\n```bash\nyour_command_here\n```\n</format_example>\n\nFailure to follow these rules will cause your response to be rejected.\n"
+    },
+    {
+      "role": "user",
+      "content": "<pr_description>\nConsider the following PR description:\nRemoving a default header of a session\n[The docs](http://docs.python-requests.org/en/latest/user/advanced/#session-objects) say that you can prevent sending a session header by setting the headers value to None in the method's arguments. You would expect (as [discussed on IRC](https://botbot.me/freenode/python-requests/msg/10788170/)) that this would work for session's default headers, too:\n\n``` python\nsession = requests.Session()\n# Do not send Accept-Encoding\nsession.headers['Accept-Encoding'] = None\n```\n\nWhat happens is that \"None\"  gets sent as the value of header.\n\n```\nAccept-Encoding: None\n```\n\nFor the reference, here is a way that works:\n\n``` python\ndel session.headers['Accept-Encoding']\n```\n\n\n</pr_description>\n\n<instructions>\n# Task Instructions\n\n## Overview\nYou're a software engineer interacting continuously with a computer by submitting commands.\nYou'll be helping implement necessary changes to meet requirements in the PR description.\nYour task is specifically to make changes to non-test files in the current directory in order to fix the issue described in the PR description in a way that is general and consistent with the codebase.\n\nIMPORTANT: This is an interactive process where you will think and issue ONE command, see its result, then think and issue your next command.\n\nFor each response:\n1. Include a THOUGHT section explaining your reasoning and what you're trying to accomplish\n2. Provide exactly ONE bash command to execute\n\n## Important Boundaries\n- MODIFY: Regular source code files in \n- DO NOT MODIFY: Tests, configuration files (pyproject.toml, setup.cfg, etc.)\n\n## Recommended Workflow\n1. Analyze the codebase by finding and reading relevant files\n2. Create a script to reproduce the issue\n3. Edit the source code to resolve the issue\n4. Verify your fix works by running your script again\n5. Test edge cases to ensure your fix is robust\n\n## Command Execution Rules\nYou are operating in an environment where\n1. You write a single command\n2. The system executes that command in a subshell\n3. You see the result\n4. You write your next command\n\nEach response should include:\n1. A **THOUGHT** section where you explain your reasoning and plan\n2. A single bash code block with your command\n\nFormat your responses like this:\n\n<format_example>\nTHOUGHT: Here I explain my reasoning process, analysis of the current situation,\nand what I'm trying to accomplish with the command below.\n\n```bash\nyour_command_here\n```\n</format_example>\n\nCommands must be specified in a single bash code block:\n\n```bash\nyour_command_here\n```\n\n**CRITICAL REQUIREMENTS:**\n- Your response SHOULD include a THOUGHT section explaining your reasoning\n- Your response MUST include EXACTLY ONE bash code block\n- This bash block MUST contain EXACTLY ONE command (or a set of commands connected with && or ||)\n- If you include zero or multiple bash blocks, or no command at all, YOUR RESPONSE WILL FAIL\n- Do NOT try to run multiple independent commands in separate blocks in one response\n- Directory or environment variable changes are not persistent. Every action is executed in a new subshell.\n- However, you can prefix any action with `MY_ENV_VAR=MY_VALUE cd /path/to/working/dir && ...` or write/load environment variables from files\n\nExample of a CORRECT response:\n<example_response>\nTHOUGHT: I need to understand the structure of the repository first. Let me check what files are in the current directory to get a better understanding of the codebase.\n\n```bash\nls -la\n```\n</example_response>\n\nExample of an INCORRECT response:\n<example_response>\nTHOUGHT: I need to examine the codebase and then look at a specific file. I'll run multiple commands to do this.\n\n```bash\nls -la\n```\n\nNow I'll read the file:\n\n```bash\ncat file.txt\n```\n</example_response>\n\nIf you need to run multiple commands, either:\n1. Combine them in one block using && or ||\n```bash\ncommand1 && command2 || echo \"Error occurred\"\n```\n\n2. Wait for the first command to complete, see its output, then issue the next command in your following response.\n\n## Environment Details\n- You have a full Linux shell environment\n- Always use non-interactive flags (-y, -f) for commands\n- Avoid interactive tools like vi, nano, or any that require user input\n- If a command isn't available, you can install it\n\n## Useful Command Examples\n\n### Create a new file:\n```bash\ncat <<'EOF' > newfile.py\nimport numpy as np\nhello = \"world\"\nprint(hello)\nEOF\n```\n\n### Edit files with sed:\n```bash\n# Replace all occurrences\nsed -i 's/old_string/new_string/g' filename.py\n\n# Replace only first occurrence\nsed -i 's/old_string/new_string/' filename.py\n\n# Replace first occurrence on line 1\nsed -i '1s/old_string/new_string/' filename.py\n\n# Replace all occurrences in lines 1-10\nsed -i '1,10s/old_string/new_string/g' filename.py\n```\n\n### View file content:\n```bash\n# View specific lines with numbers\nnl -ba filename.py | sed -n '10,20p'\n```\n\n### Any other command you want to run\n```bash\nanything\n```\n\n## Submission\nWhen you've completed your changes or can't make further progress\nissue exactly the following command:\n\n```bash\necho MICRO_SWE_AGENT_FINAL_OUTPUT && git add -A && git diff --cached\n```\n\nThis command will submit your changes.\nYou cannot continue working on this task after submitting.\n</instructions>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: To address the issue, I need to identify where session headers are handled in the codebase. The problem is that setting a session header to `None` results in the header being sent as `None`, rather than being omitted. I will start by listing the files in the current directory to locate the main source code files, likely in a directory named after the package (e.g., `requests/`).\n\n```bash\nls -la\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\ntotal 140\ndrwxrwxrwx 1 root root  4096 Oct 24  2024 .\ndrwxr-xr-x 1 root root  4096 Jul 23 01:13 ..\ndrwxrwxrwx 8 root root  4096 Oct 24  2024 .git\n-rw-r--r-- 1 root root   203 Oct 24  2024 .gitignore\n-rw-r--r-- 1 root root  3564 Oct 24  2024 AUTHORS.rst\n-rw-r--r-- 1 root root 20576 Oct 24  2024 HISTORY.rst\n-rw-r--r-- 1 root root   581 Oct 24  2024 LICENSE\n-rw-r--r-- 1 root root   100 Oct 24  2024 MANIFEST.in\n-rw-r--r-- 1 root root   913 Oct 24  2024 Makefile\n-rw-r--r-- 1 root root  2795 Oct 24  2024 NOTICE\n-rw-r--r-- 1 root root  3050 Oct 24  2024 README.rst\ndrwxr-xr-x 4 root root  4096 Oct 24  2024 build\ndrwxrwxrwx 8 root root  4096 Oct 24  2024 docs\ndrwxrwxrwx 2 root root  4096 Oct 24  2024 ext\ndrwxr-xr-x 4 root root  4096 Oct 24  2024 requests\ndrwxr-xr-x 2 root root  4096 Oct 24  2024 requests.egg-info\n-rw-r--r-- 1 root root    61 Oct 24  2024 requirements.txt\n-rw-r--r-- 1 root root    22 Oct 24  2024 setup.cfg\n-rwxr-xr-x 1 root root  1602 Oct 24  2024 setup.py\n-rwxr-xr-x 1 root root 40990 Oct 24  2024 test_requests.py\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The main source code is likely in the `requests` directory. Since the issue is about session headers, I should look for the implementation of the `Session` class, which is probably in `requests/sessions.py`. I will list the files in the `requests` directory to confirm this.\n\n```bash\nls -la requests\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\ntotal 468\ndrwxr-xr-x 4 root root   4096 Oct 24  2024 .\ndrwxrwxrwx 1 root root   4096 Oct 24  2024 ..\n-rw-r--r-- 1 root root   1856 Oct 24  2024 __init__.py\ndrwxr-xr-x 2 root root   4096 Oct 24  2024 __pycache__\n-rw-r--r-- 1 root root  14742 Oct 24  2024 adapters.py\n-rw-r--r-- 1 root root   4333 Oct 24  2024 api.py\n-rw-r--r-- 1 root root   6123 Oct 24  2024 auth.py\n-rw-r--r-- 1 root root 308434 Oct 24  2024 cacert.pem\n-rw-r--r-- 1 root root    544 Oct 24  2024 certs.py\n-rw-r--r-- 1 root root   2556 Oct 24  2024 compat.py\n-rw-r--r-- 1 root root  16686 Oct 24  2024 cookies.py\n-rw-r--r-- 1 root root   1877 Oct 24  2024 exceptions.py\n-rw-r--r-- 1 root root    820 Oct 24  2024 hooks.py\n-rw-r--r-- 1 root root  26224 Oct 24  2024 models.py\ndrwxr-xr-x 5 root root   4096 Oct 24  2024 packages\n-rw-r--r-- 1 root root  19902 Oct 24  2024 sessions.py\n-rw-r--r-- 1 root root   3136 Oct 24  2024 status_codes.py\n-rw-r--r-- 1 root root   3575 Oct 24  2024 structures.py\n-rw-r--r-- 1 root root  19653 Oct 24  2024 utils.py\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The `sessions.py` file is likely where the `Session` class and its header handling logic are implemented. To address the issue, I need to find where headers are set or prepared for requests in this file. I will search for the term \"header\" in `requests/sessions.py` to locate relevant code sections.\n\n```bash\ngrep -n -i header requests/sessions.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n20:from .utils import to_key_val_list, default_headers, to_native_string\n99:            url = resp.headers['location']\n111:            # Facilitate non-RFC2616-compliant 'location' headers\n140:                if 'Content-Length' in prepared_request.headers:\n141:                    del prepared_request.headers['Content-Length']\n145:            headers = prepared_request.headers\n147:                del headers['Cookie']\n155:            if 'Authorization' in headers:\n157:                #\u00a0authentication headers.\n162:                    del headers['Authorization']\n199:        'headers', 'cookies', 'auth', 'timeout', 'proxies', 'hooks',\n205:        #: A case-insensitive dictionary of headers to be sent on each\n208:        self.headers = default_headers()\n291:            headers=merge_setting(request.headers, self.headers, dict_class=CaseInsensitiveDict),\n302:        headers=None,\n322:        :param headers: (optional) Dictionary of HTTP Headers to send with the\n349:            headers = headers,\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The line `self.headers = default_headers()` at line 208 is where the session's default headers are set. The most relevant line for request preparation is line 291: `headers=merge_setting(request.headers, self.headers, dict_class=CaseInsensitiveDict)`. This suggests that headers from the request and session are merged here. To fix the issue, I need to ensure that if a session header is set to `None` in `request.headers`, it is omitted from the final headers. I will examine lines 280-300 of `requests/sessions.py` to see how headers are merged and where I can implement the fix.\n\n```bash\nnl -ba requests/sessions.py | sed -n '280,300p'\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n   280\t        # Set environment's basic authentication if not explicitly set.\n   281\t        auth = request.auth\n   282\t        if self.trust_env and not auth and not self.auth:\n   283\t            auth = get_netrc_auth(request.url)\n   284\t\n   285\t        p = PreparedRequest()\n   286\t        p.prepare(\n   287\t            method=request.method.upper(),\n   288\t            url=request.url,\n   289\t            files=request.files,\n   290\t            data=request.data,\n   291\t            headers=merge_setting(request.headers, self.headers, dict_class=CaseInsensitiveDict),\n   292\t            params=merge_setting(request.params, self.params),\n   293\t            auth=merge_setting(auth, self.auth),\n   294\t            cookies=merged_cookies,\n   295\t            hooks=merge_hooks(request.hooks, self.hooks),\n   296\t        )\n   297\t        return p\n   298\t\n   299\t    def request(self, method, url,\n   300\t        params=None,\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The merging of headers happens via the `merge_setting` function at line 291. To implement the fix, I need to see how `merge_setting` works and whether it can be modified to omit headers set to `None`. I will search for the definition of `merge_setting` in `requests/sessions.py` to inspect its implementation.\n\n```bash\ngrep -n 'def merge_setting' requests/sessions.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n34:def merge_setting(request_setting, session_setting, dict_class=OrderedDict):\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The `merge_setting` function is defined at line 34 in `requests/sessions.py`. To understand how it merges headers and to determine where to implement the logic to omit headers set to `None`, I will review lines 34-54 of this file.\n\n```bash\nnl -ba requests/sessions.py | sed -n '34,54p'\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n    34\tdef merge_setting(request_setting, session_setting, dict_class=OrderedDict):\n    35\t    \"\"\"\n    36\t    Determines appropriate setting for a given request, taking into account the\n    37\t    explicit setting on that request, and the setting in the session. If a\n    38\t    setting is a dictionary, they will be merged together using `dict_class`\n    39\t    \"\"\"\n    40\t\n    41\t    if session_setting is None:\n    42\t        return request_setting\n    43\t\n    44\t    if request_setting is None:\n    45\t        return session_setting\n    46\t\n    47\t    # Bypass if not a dictionary (e.g. verify)\n    48\t    if not (\n    49\t            isinstance(session_setting, Mapping) and\n    50\t            isinstance(request_setting, Mapping)\n    51\t    ):\n    52\t        return request_setting\n    53\t\n    54\t    merged_setting = dict_class(to_key_val_list(session_setting))\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The `merge_setting` function merges dictionaries for settings like headers. The merging logic starts at line 54 with `merged_setting = dict_class(to_key_val_list(session_setting))`. To implement the fix, I need to ensure that if a header in `request_setting` is set to `None`, it is removed from the merged result. I will review the next 20 lines (55-74) to see how the merging is completed and where to insert the logic.\n\n```bash\nnl -ba requests/sessions.py | sed -n '55,74p'\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n    55\t    merged_setting.update(to_key_val_list(request_setting))\n    56\t\n    57\t    # Remove keys that are set to None.\n    58\t    for (k, v) in request_setting.items():\n    59\t        if v is None:\n    60\t            del merged_setting[k]\n    61\t\n    62\t    return merged_setting\n    63\t\n    64\t\n    65\tdef merge_hooks(request_hooks, session_hooks, dict_class=OrderedDict):\n    66\t    \"\"\"\n    67\t    Properly merges both requests and session hooks.\n    68\t\n    69\t    This is necessary because when request_hooks == {'response': []}, the\n    70\t    merge breaks Session hooks entirely.\n    71\t    \"\"\"\n    72\t    if session_hooks is None or session_hooks.get('response') == []:\n    73\t        return request_hooks\n    74\t\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The logic to remove keys set to `None` in `request_setting` is already present in the `merge_setting` function (lines 57-61). However, the issue described in the PR is that setting a session header to `None` (e.g., `session.headers['Accept-Encoding'] = None`) results in the header being sent as `None`. This means the problem is not with per-request headers, but with session-level headers. I need to ensure that if a session header is set to `None`, it is omitted from the final headers. Therefore, I should update the code where session headers are used to filter out any headers with a value of `None` before merging. I will now review the initialization and usage of `self.headers` in the `Session` class in `requests/sessions.py` to determine the best place to filter out `None` values.\n\n```bash\nnl -ba requests/sessions.py | sed -n '200,220p'\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n   200\t        'params', 'verify', 'cert', 'prefetch', 'adapters', 'stream',\n   201\t        'trust_env', 'max_redirects']\n   202\t\n   203\t    def __init__(self):\n   204\t\n   205\t        #: A case-insensitive dictionary of headers to be sent on each\n   206\t        #: :class:`Request <Request>` sent from this\n   207\t        #: :class:`Session <Session>`.\n   208\t        self.headers = default_headers()\n   209\t\n   210\t        #: Default Authentication tuple or object to attach to\n   211\t        #: :class:`Request <Request>`.\n   212\t        self.auth = None\n   213\t\n   214\t        #: Dictionary mapping protocol to the URL of the proxy (e.g.\n   215\t        #: {'http': 'foo.bar:3128'}) to be used on each\n   216\t        #: :class:`Request <Request>`.\n   217\t        self.proxies = {}\n   218\t\n   219\t        #: Event-handling hooks.\n   220\t        self.hooks = default_hooks()\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The session headers are initialized in the constructor, but the merging and use of headers happen during request preparation. The best place to filter out session headers with a value of `None` is right before merging them with request headers in the call to `merge_setting` (line 291). I will update the code at this point to create a filtered copy of `self.headers` that omits any keys with a value of `None`, and then pass this filtered dictionary to `merge_setting`. I will edit `requests/sessions.py` to implement this fix.\n\n```bash\nsed -i '291s/self.headers/{k: v for k, v in self.headers.items() if v is not None}/' requests/sessions.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: I have updated the code so that when merging session headers with request headers, any session header set to `None` will be omitted. To verify that this fix works as intended, I should create a small script that uses a `Session`, sets a header to `None`, and prints the prepared headers to confirm the header is omitted. I will create this script in the root directory.\n\n```bash\ncat <<'EOF' > test_session_header_none.py\nimport requests\n\nsession = requests.Session()\nsession.headers['Accept-Encoding'] = None\n\nreq = requests.Request('GET', 'http://example.com')\nprepped = session.prepare_request(req)\nprint('Accept-Encoding' in prepped.headers)\nprint(prepped.headers)\nEOF\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: Now that the test script is created, I should run it to verify that setting `session.headers['Accept-Encoding'] = None` results in the header being omitted from the prepared request headers. If the fix works, the script should print `False` for the presence of 'Accept-Encoding' and the header dictionary should not include it.\n\n```bash\npython3 test_session_header_none.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\nFalse\nCaseInsensitiveDict({'User-Agent': 'python-requests/2.3.0 CPython/3.9.20 Linux/6.8.0-1032-aws', 'Accept': '*/*'})\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The output confirms that the fix works: 'Accept-Encoding' is not present in the prepared headers when set to `None` in the session. This matches the intended behavior described in the PR. I should now submit my changes.\n\n```bash\necho MICRO_SWE_AGENT_FINAL_OUTPUT && git add -A && git diff --cached\n```"
+    },
+    {
+      "role": "user",
+      "content": "diff --git a/requests/sessions.py b/requests/sessions.py\nindex a023e4ec..ffacccb1 100644\n--- a/requests/sessions.py\n+++ b/requests/sessions.py\n@@ -288,7 +288,7 @@ class Session(SessionRedirectMixin):\n             url=request.url,\n             files=request.files,\n             data=request.data,\n-            headers=merge_setting(request.headers, self.headers, dict_class=CaseInsensitiveDict),\n+            headers=merge_setting(request.headers, {k: v for k, v in self.headers.items() if v is not None}, dict_class=CaseInsensitiveDict),\n             params=merge_setting(request.params, self.params),\n             auth=merge_setting(auth, self.auth),\n             cookies=merged_cookies,\ndiff --git a/test_session_header_none.py b/test_session_header_none.py\nnew file mode 100644\nindex 00000000..3da78e57\n--- /dev/null\n+++ b/test_session_header_none.py\n@@ -0,0 +1,9 @@\n+import requests\n+\n+session = requests.Session()\n+session.headers['Accept-Encoding'] = None\n+\n+req = requests.Request('GET', 'http://example.com')\n+prepped = session.prepare_request(req)\n+print('Accept-Encoding' in prepped.headers)\n+print(prepped.headers)"
+    }
+  ],
+  "instance_id": "psf__requests-1921"
+}
